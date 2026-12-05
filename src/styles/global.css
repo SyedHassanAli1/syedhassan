@@ -249,7 +249,57 @@
   }
 }
 
+/* ------------------------------------------------------------------
+   Scroll reveal
+   Only hides content when JS is running (html.js), so nothing is ever
+   invisible without it. The observer lives in BaseLayout.
+------------------------------------------------------------------- */
+.js [data-reveal] {
+  opacity: 0;
+  transform: translate3d(0, 28px, 0);
+  transition:
+    opacity 0.9s var(--ease-out-expo),
+    transform 1.1s var(--ease-out-expo);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+.js [data-reveal].is-revealed {
+  opacity: 1;
+  transform: none;
+}
+
+/* ------------------------------------------------------------------
+   Project cards
+------------------------------------------------------------------- */
+.project-card__media img {
+  transition: transform 1.2s var(--ease-out-expo);
+}
+.project-card__arrow {
+  transition:
+    background-color 0.35s var(--ease-out-quart),
+    border-color 0.35s var(--ease-out-quart),
+    color 0.35s var(--ease-out-quart);
+}
+
+@media (hover: hover) {
+  .project-card:hover .project-card__media img {
+    transform: scale(1.025);
+  }
+  .project-card:hover .project-card__arrow {
+    background-color: var(--color-accent);
+    border-color: var(--color-accent);
+    color: var(--color-ink);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .js [data-reveal] {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  .project-card__media img {
+    transition: none;
+  }
   .mask-line > span,
   .fade-up {
     animation: none;

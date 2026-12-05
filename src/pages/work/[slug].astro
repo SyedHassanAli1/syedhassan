@@ -1,0 +1,37 @@
+---
+/**
+ * Case study page — placeholder shell.
+ * Generated for every project so card links resolve; the full
+ * case-study layout is built in a later step.
+ */
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Header from '../../components/Header.astro';
+import { site } from '../../config/site';
+
+export async function getStaticPaths() {
+  const projects = await getCollection('projects', ({ data }) => !data.draft);
+  return projects.map((project) => ({ params: { slug: project.id }, props: { project } }));
+}
+
+interface Props {
+  project: CollectionEntry<'projects'>;
+}
+
+const { project } = Astro.props;
+const { Content } = await render(project);
+---
+
+<BaseLayout title={`${project.data.title} — ${site.name}`} description={project.data.summary}>
+  <Header />
+  <main id="main" class="container-x pt-[72px]">
+    <a href="/#work" class="mt-12 inline-flex text-[14px] text-muted hover:text-fg">← All work</a>
+    <p class="mt-16 text-[13px] text-muted">{project.data.client} · {project.data.year}</p>
+    <h1 class="mt-4 max-w-[18ch] text-[clamp(2.5rem,6vw,5rem)] leading-[0.98] font-medium tracking-[-0.045em]">
+      {project.data.title}
+    </h1>
+    <div class="mt-10 max-w-[60ch] pb-32 text-[17px] leading-[1.7] text-muted">
+      <Content />
+    </div>
+  </main>
+</BaseLayout>

@@ -29,6 +29,11 @@ const canonical = new URL(Astro.url.pathname, Astro.site ?? site.url);
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     <meta name="twitter:card" content="summary_large_image" />
+
+    <!-- Lets CSS know JS is available before first paint (scroll reveals) -->
+    <script is:inline>
+      document.documentElement.classList.add('js');
+    </script>
   </head>
   <body>
     <a
@@ -38,5 +43,26 @@ const canonical = new URL(Astro.url.pathname, Astro.site ?? site.url);
       Skip to content
     </a>
     <slot />
+
+    <script>
+      // Reveal [data-reveal] elements once, as they enter the viewport
+      const items = document.querySelectorAll<HTMLElement>('[data-reveal]');
+
+      if (!('IntersectionObserver' in window)) {
+        items.forEach((el) => el.classList.add('is-revealed'));
+      } else {
+        const observer = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (!entry.isIntersecting) return;
+              entry.target.classList.add('is-revealed');
+              observer.unobserve(entry.target);
+            });
+          },
+          { rootMargin: '0px 0px -8% 0px', threshold: 0.12 },
+        );
+        items.forEach((el) => observer.observe(el));
+      }
+    </script>
   </body>
 </html>

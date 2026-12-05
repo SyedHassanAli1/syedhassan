@@ -1,0 +1,145 @@
+---
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import Icon from './Icon.astro';
+
+interface Props {
+  project: CollectionEntry<'projects'>;
+  index: number;
+  revealDelay?: number;
+}
+
+const { project, index, revealDelay = 0 } = Astro.props;
+const { title, client, summary, year, disciplines, cover, coverAlt, layout, concept, metrics } =
+  project.data;
+
+const href = `/work/${project.id}`;
+const number = String(index + 1).padStart(2, '0');
+const isFull = layout === 'feature' || layout === 'wide';
+const titleId = `project-${project.id}`;
+---
+
+<article
+  class:list={[
+    'project-card group relative flex flex-col overflow-hidden rounded-[20px] border border-line bg-raised',
+    'has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-4 has-[a:focus-visible]:outline-accent',
+    isFull && 'md:col-span-2 lg:grid lg:grid-cols-12',
+  ]}
+  aria-labelledby={titleId}
+  data-reveal
+  style={revealDelay ? `--reveal-delay: ${revealDelay}ms` : undefined}
+>
+  <!-- Visual -->
+  <div
+    class:list={[
+      'project-card__media relative overflow-hidden bg-ink',
+      layout === 'half' && 'aspect-[4/3]',
+      isFull && 'aspect-[16/10] lg:aspect-auto lg:col-span-7 lg:min-h-[560px]',
+      layout === 'feature' && 'lg:order-2',
+    ]}
+  >
+    <Image
+      src={cover}
+      alt={coverAlt}
+      widths={[640, 960, 1280, 1920]}
+      sizes={isFull ? '(min-width: 1024px) 60vw, 100vw' : '(min-width: 768px) 50vw, 100vw'}
+      class="absolute inset-0 h-full w-full object-cover object-left-top"
+      loading="lazy"
+      decoding="async"
+    />
+  </div>
+
+  <!-- Text -->
+  <div
+    class:list={[
+      'flex flex-1 flex-col p-6 sm:p-8',
+      isFull && 'lg:col-span-5 lg:p-12',
+      layout === 'feature' && 'lg:order-1',
+    ]}
+  >
+    <div class="flex items-center justify-between gap-4 text-[13px] text-muted">
+      <p class="flex items-center gap-3">
+        <span class="font-mono text-[11px] text-subtle" aria-hidden="true">{number}</span>
+        <span>{client}</span>
+      </p>
+      <p class="flex items-center gap-3">
+        {
+          concept && (
+            <span class="inline-flex items-center gap-1.5 text-[12px] text-fg">
+              <span class="size-1.5 rounded-full bg-accent" aria-hidden="true" />
+              Concept
+            </span>
+          )
+        }
+        <span class="font-mono text-[12px] tabular-nums">{year}</span>
+      </p>
+    </div>
+
+    {/* Wide cards on desktop: anchor the text block to the bottom of the panel */}
+    {layout === 'wide' && <div class="hidden flex-1 lg:block" aria-hidden="true" />}
+
+    <h3
+      id={titleId}
+      class:list={[
+        'mt-6 font-medium tracking-[-0.035em] text-fg',
+        isFull
+          ? 'text-[clamp(1.75rem,3vw,3rem)] leading-[1.02] lg:mt-10'
+          : 'text-[clamp(1.5rem,2.2vw,2rem)] leading-[1.08]',
+      ]}
+    >
+      <!-- Stretched link: the whole card is one target -->
+      <a href={href} class="outline-none after:absolute after:inset-0 after:z-10 after:content-['']">
+        {title}
+      </a>
+    </h3>
+
+    <p class="mt-4 max-w-[42ch] text-[15px] leading-[1.6] text-pretty text-muted sm:text-[16px]">
+      {summary}
+    </p>
+
+    <ul class="mt-6 flex flex-wrap gap-2" aria-label="Disciplines">
+      {
+        disciplines.map((item) => (
+          <li class="rounded-full border border-line px-3 py-1 text-[12px] text-muted">{item}</li>
+        ))
+      }
+    </ul>
+
+    {
+      metrics && metrics.length > 0 ? (
+        <dl class="mt-10 grid grid-cols-2 gap-x-6 gap-y-8 lg:mt-auto lg:pt-12">
+          {metrics.map((metric) => (
+            <div class="flex flex-col-reverse gap-2">
+              <dt class="text-[13px] leading-snug text-muted">{metric.label}</dt>
+              <dd class="text-[clamp(1.875rem,2.8vw,2.75rem)] leading-none font-medium tracking-[-0.04em] text-fg tabular-nums">
+                {metric.value}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      ) : (
+        <div
+          class:list={['min-h-10 flex-1', layout === 'wide' && 'lg:flex-none']}
+          aria-hidden="true"
+        />
+      )
+    }
+
+    <div
+      class:list={[
+        'flex items-center justify-between border-t border-line pt-6',
+        metrics && metrics.length > 0 && 'mt-10',
+      ]}
+    >
+      <span class="link-line text-[14px] font-medium text-fg group-hover:bg-[length:100%_1px]">
+        Read case study
+      </span>
+      <span
+        class="project-card__arrow grid size-10 place-items-center rounded-full border border-line text-fg"
+        aria-hidden="true"
+      >
+        <Icon name="arrow-up-right" size={14} class="arrow-shift arrow-shift--diag" />
+      </span>
+    </div>
+  </div>
+</article>

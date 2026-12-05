@@ -23,9 +23,10 @@ export const site = {
 } as const;
 
 export const nav = [
-  { label: 'Work', href: '#work' },
-  { label: 'About', href: '#about' },
-  { label: 'Experience', href: '#experience' },
+  // Root-relative so the links also work from case-study pages
+  { label: 'Work', href: '/#work' },
+  { label: 'About', href: '/#about' },
+  { label: 'Experience', href: '/#experience' },
 ] as const;
 
 export const disciplines = [

@@ -39,15 +39,65 @@ Open **http://localhost:4321**. Edits save and refresh instantly.
 public/
   favicon.svg
 src/
-  config/site.ts          ← your name, links, email, availability (edit here)
-  styles/global.css       ← design tokens: colours, fonts, motion
-  layouts/BaseLayout.astro← <head>, SEO tags, fonts
+  config/site.ts           ← your name, links, email, availability (edit here)
+  content.config.ts        ← the validated shape of a project
+  content/projects/*.md    ← one file per project (placeholders for now)
+  assets/projects/         ← project cover images
+  styles/global.css        ← design tokens: colours, fonts, motion
+  layouts/BaseLayout.astro ← <head>, SEO tags, fonts, scroll reveals
   components/
-    Header.astro          ← top bar + mobile menu
-    Hero.astro            ← hero section + live Dubai clock
-    Icon.astro            ← hand-drawn 16px icons
-  pages/index.astro       ← the homepage
+    Header.astro           ← top bar + mobile menu
+    Hero.astro             ← hero section + live Dubai clock
+    WorkSection.astro      ← Selected Work section
+    ProjectCard.astro      ← project card (feature / half / wide)
+    Icon.astro             ← hand-drawn 16px icons
+  pages/
+    index.astro            ← the homepage
+    work/[slug].astro      ← case-study page (placeholder shell for now)
 ```
+
+## Adding your projects
+
+Each project is one Markdown file in `src/content/projects/`. The four files there now
+are **placeholders**: replace their content, rename them, add or delete as needed.
+
+```yaml
+---
+title: Project title
+client: Client or company name
+summary: One or two short sentences (max 180 characters).
+role: Your role
+year: '2025'
+disciplines: [Product design, Front-end] # 1–4 tags
+cover: ../../assets/projects/your-image.png
+coverAlt: Describe what the image shows
+layout: feature # feature | half | wide
+concept: false # true adds a "Concept" label
+metrics: # optional, up to 4, shown on feature cards
+  - value: '38%'
+    label: What the number means
+order: 1 # position on the page
+draft: false # true hides it without deleting
+---
+
+Case study content goes here (Markdown).
+```
+
+- The filename becomes the URL: `my-project.md` → `/work/my-project`.
+- If you get the frontmatter wrong, the build stops with an error that names the problem field.
+
+**Layouts.** `feature` and `wide` span the full width; `half` cards pair up side by side.
+A good rhythm is feature → half → half → wide. Put two `half` cards next to each other.
+
+**Cover images** go in `src/assets/projects/`. PNG, JPG or WebP all work; Astro converts
+them to optimised AVIF/WebP at several sizes automatically. Recommended sizes:
+
+| Layout           | Ratio | Export at   |
+| ---------------- | ----- | ----------- |
+| `feature`/`wide` | 16:10 | 2400 × 1500 |
+| `half`           | 4:3   | 1600 × 1200 |
+
+Images are cropped from the top-left, so keep the important part of the visual there.
 
 ## Before you deploy
 

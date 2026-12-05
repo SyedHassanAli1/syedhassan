@@ -2,22 +2,13 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Header from '../components/Header.astro';
 import Hero from '../components/Hero.astro';
+import WorkSection from '../components/WorkSection.astro';
 ---
 
 <BaseLayout>
   <Header />
   <main id="main">
     <Hero />
-
-    <!--
-      Placeholder so the hero's "See selected work" link has a target.
-      Replaced by the Selected Work section in the next build step.
-    -->
-    <section id="work" class="border-t border-line py-32">
-      <div class="container-x">
-        <p class="font-mono text-[11px] tracking-[0.08em] text-muted uppercase">Selected work</p>
-        <p class="mt-4 text-[15px] text-subtle">Next section in progress.</p>
-      </div>
-    </section>
+    <WorkSection />
   </main>
 </BaseLayout>
