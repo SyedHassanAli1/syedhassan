@@ -1,0 +1,128 @@
+---
+import Icon from './Icon.astro';
+import { site, disciplines } from '../config/site';
+---
+
+<section class="hero relative flex flex-col pt-[72px]" aria-labelledby="hero-title">
+  <div class="container-x flex flex-1 flex-col">
+    <!-- Meta row -->
+    <div
+      class="fade-up flex flex-wrap items-center justify-between gap-x-8 gap-y-3 pt-10 text-[13px] text-muted md:pt-14"
+      style="--d: 80ms"
+    >
+      <p class="flex items-center gap-3">
+        <span class="status-dot" aria-hidden="true"></span>
+        {site.availability}
+      </p>
+      <p class="flex items-center gap-5">
+        <span>{site.location}</span>
+        <span class="h-3 w-px bg-line" aria-hidden="true"></span>
+        <span class="font-mono text-[12px] tabular-nums">
+          <span class="sr-only">Local time </span>
+          <time data-local-time data-tz={site.timeZone}>--:--</time>
+          <span class="ml-1 text-subtle">{site.timeZoneLabel}</span>
+        </span>
+      </p>
+    </div>
+
+    <!-- Pushes the headline block toward the lower part of the viewport -->
+    <div class="hero-spacer" aria-hidden="true"></div>
+
+    <!-- Headline: three-step rhythm on phones, two lines from 640px up -->
+    <h1
+      id="hero-title"
+      class="text-[9.4vw] leading-[0.98] font-medium tracking-[-0.045em] text-fg sm:text-[clamp(3rem,7.6vw,7.5rem)] sm:leading-[0.94]"
+    >
+      <span class="mask-line">
+        <span style="--i: 0">Senior <br class="sm:hidden" />product designer</span>
+      </span>
+      <span class="mask-line text-muted">
+        <span style="--i: 1">who ships the code<span class="text-accent">.</span></span>
+      </span>
+    </h1>
+
+    <!-- Intro + actions -->
+    <div class="mt-9 grid grid-cols-1 gap-9 md:mt-12 lg:mt-14 lg:grid-cols-12 lg:items-end lg:gap-8">
+      <p
+        class="fade-up max-w-[44ch] text-[clamp(1.0625rem,1.3vw,1.25rem)] leading-[1.55] text-pretty text-muted lg:col-span-6"
+        style="--d: 420ms"
+      >
+        <span class="text-fg">I’m {site.firstName}</span> — a senior product designer and front-end
+        engineer based in Dubai. I design AI-first product experiences and build them in code, from
+        first prototype to shipped interface.
+      </p>
+
+      <div
+        class="fade-up flex flex-col items-start gap-6 sm:flex-row sm:items-center sm:gap-8 lg:col-span-6 lg:justify-end"
+        style="--d: 540ms"
+      >
+        <a href="#work" class="btn-primary group">
+          See selected work
+          <Icon name="arrow-down" class="arrow-shift arrow-shift--down" />
+        </a>
+        <ul class="flex items-center gap-6 text-[14px] text-muted">
+          <li>
+            <a href={site.resume} target="_blank" rel="noopener" class="link-line hover:text-fg">
+              Résumé
+            </a>
+          </li>
+          <li>
+            <a href={site.social.linkedin} target="_blank" rel="noopener" class="link-line hover:text-fg">
+              LinkedIn
+            </a>
+          </li>
+          <li>
+            <a href={site.social.github} target="_blank" rel="noopener" class="link-line hover:text-fg">
+              GitHub
+            </a>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Bottom rail -->
+    <div
+      class="fade-up mt-14 grid grid-cols-1 border-t border-line sm:grid-cols-3 md:mt-20 lg:grid-cols-12"
+      style="--d: 700ms"
+    >
+      {
+        disciplines.map((item) => (
+          <p class="flex items-baseline gap-4 border-b border-line py-4 text-[14px] text-fg last-of-type:border-b-0 sm:border-b-0 sm:py-6 lg:col-span-3">
+            <span class="font-mono text-[11px] text-subtle" aria-hidden="true">
+              {item.index}
+            </span>
+            {item.label}
+          </p>
+        ))
+      }
+      <div class="hidden items-center justify-end gap-3 py-6 text-muted lg:col-span-3 lg:flex" aria-hidden="true">
+        <span class="font-mono text-[11px] tracking-[0.08em] uppercase">Scroll</span>
+        <Icon name="arrow-down" size={14} class="scroll-bob" />
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  // Live local time, refreshed on the minute
+  const el = document.querySelector<HTMLTimeElement>('[data-local-time]');
+
+  if (el) {
+    const timeZone = el.dataset.tz ?? 'UTC';
+    const format = new Intl.DateTimeFormat('en-GB', {
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false,
+      timeZone,
+    });
+
+    const tick = () => {
+      const now = new Date();
+      el.textContent = format.format(now);
+      el.dateTime = now.toISOString();
+      window.setTimeout(tick, 60_000 - (now.getSeconds() * 1000 + now.getMilliseconds()));
+    };
+
+    tick();
+  }
+</script>

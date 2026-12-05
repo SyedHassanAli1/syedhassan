@@ -1,0 +1,154 @@
+---
+import Icon from './Icon.astro';
+import { site, nav } from '../config/site';
+---
+
+<header
+  class="fixed inset-x-0 top-0 z-50 border-b border-transparent transition-[background-color,border-color] duration-500 data-[scrolled=true]:border-line data-[scrolled=true]:bg-ink/80 data-[scrolled=true]:backdrop-blur-md"
+  data-header
+  data-scrolled="false"
+>
+  <div class="container-x flex h-[72px] items-center justify-between">
+    <a href="/" class="flex items-baseline gap-3" aria-label={`${site.name}, home`}>
+      <span class="text-[15px] font-medium tracking-[-0.015em] text-fg">{site.name}</span>
+      <span class="hidden font-mono text-[11px] tracking-[0.06em] text-muted uppercase lg:inline">
+        {site.tagline}
+      </span>
+    </a>
+
+    <nav aria-label="Primary" class="hidden items-center gap-9 md:flex">
+      <ul class="flex items-center gap-7 text-[14px] text-muted">
+        {
+          nav.map((item) => (
+            <li>
+              <a href={item.href} class="link-line hover:text-fg">
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+        <li>
+          <a href={site.resume} class="link-line hover:text-fg" target="_blank" rel="noopener">
+            Résumé
+          </a>
+        </li>
+      </ul>
+      <a href={`mailto:${site.email}`} class="btn-outline group">
+        Let’s talk
+        <Icon name="arrow-up-right" size={14} class="arrow-shift arrow-shift--diag" />
+      </a>
+    </nav>
+
+    <button
+      type="button"
+      class="-mr-2 inline-flex h-10 items-center px-2 text-[14px] font-medium text-fg md:hidden"
+      aria-expanded="false"
+      aria-controls="mobile-menu"
+      data-menu-toggle
+    >
+      <span data-menu-label>Menu</span>
+    </button>
+  </div>
+</header>
+
+<!--
+  Mobile menu lives outside <header>: the header's backdrop-filter would
+  otherwise become the containing block for this fixed-position panel.
+-->
+<div
+  id="mobile-menu"
+  class="fixed inset-x-0 top-[72px] bottom-0 z-40 overflow-y-auto bg-ink md:hidden"
+  hidden
+  data-menu
+>
+  <nav aria-label="Mobile" class="container-x flex min-h-full flex-col justify-between gap-12 pt-2 pb-10">
+    <ul class="flex flex-col">
+      {
+        nav.map((item, i) => (
+          <li class="border-b border-line">
+            <a
+              href={item.href}
+              class="flex items-baseline justify-between py-5 text-[2rem] leading-none font-medium tracking-[-0.03em] text-fg"
+              data-menu-link
+            >
+              {item.label}
+              <span class="font-mono text-[12px] tracking-normal text-subtle" aria-hidden="true">
+                0{i + 1}
+              </span>
+            </a>
+          </li>
+        ))
+      }
+      <li class="border-b border-line">
+        <a
+          href={site.resume}
+          target="_blank"
+          rel="noopener"
+          class="flex items-center justify-between py-5 text-[2rem] leading-none font-medium tracking-[-0.03em] text-fg"
+        >
+          Résumé
+          <Icon name="arrow-up-right" size={18} class="text-muted" />
+        </a>
+      </li>
+    </ul>
+
+    <div class="flex flex-col gap-6">
+      <a href={`mailto:${site.email}`} class="btn-primary w-full justify-between">
+        Let’s talk
+        <Icon name="arrow-up-right" />
+      </a>
+      <div class="flex gap-6 text-[14px] text-muted">
+        <a href={site.social.linkedin} target="_blank" rel="noopener">LinkedIn</a>
+        <a href={site.social.github} target="_blank" rel="noopener">GitHub</a>
+      </div>
+    </div>
+  </nav>
+</div>
+
+<script>
+  const header = document.querySelector<HTMLElement>('[data-header]');
+  const toggle = document.querySelector<HTMLButtonElement>('[data-menu-toggle]');
+  const label = document.querySelector<HTMLElement>('[data-menu-label]');
+  const menu = document.querySelector<HTMLElement>('[data-menu]');
+
+  const isScrolled = () => window.scrollY > 8;
+
+  // Solid header once the page moves
+  if (header) {
+    const update = () => {
+      if (menu && !menu.hidden) return;
+      header.dataset.scrolled = String(isScrolled());
+    };
+    update();
+    window.addEventListener('scroll', update, { passive: true });
+  }
+
+  // Mobile menu
+  if (toggle && menu && label) {
+    const setOpen = (open: boolean) => {
+      menu.hidden = !open;
+      toggle.setAttribute('aria-expanded', String(open));
+      label.textContent = open ? 'Close' : 'Menu';
+      document.documentElement.style.overflow = open ? 'hidden' : '';
+      if (header) header.dataset.scrolled = String(open || isScrolled());
+    };
+
+    toggle.addEventListener('click', () => setOpen(menu.hidden));
+
+    menu.querySelectorAll('[data-menu-link]').forEach((link) => {
+      link.addEventListener('click', () => setOpen(false));
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && !menu.hidden) {
+        setOpen(false);
+        toggle.focus();
+      }
+    });
+
+    // Close if the viewport grows past the mobile breakpoint
+    window.matchMedia('(min-width: 768px)').addEventListener('change', (event) => {
+      if (event.matches) setOpen(false);
+    });
+  }
+</script>

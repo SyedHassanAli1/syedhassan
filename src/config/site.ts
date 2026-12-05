@@ -1,0 +1,35 @@
+/**
+ * Single source of truth for personal details and links.
+ * Update the values marked TODO before deploying.
+ */
+export const site = {
+  name: 'Syed Hassan',
+  firstName: 'Hassan',
+  role: 'Senior Product Designer & Front-end Engineer',
+  tagline: 'Product Designer & Engineer',
+  location: 'Dubai, UAE',
+  timeZone: 'Asia/Dubai',
+  timeZoneLabel: 'GST',
+  url: 'https://syedhassann.com',
+  email: 'hello@syedhassann.com', // TODO: replace with your real email
+  resume: '/resume.pdf', // TODO: add resume.pdf to /public
+  availability: 'Open to senior product design roles',
+  description:
+    'Syed Hassan is a senior product designer and front-end engineer in Dubai, designing AI-first product experiences and building them in code.',
+  social: {
+    linkedin: 'https://www.linkedin.com/in/your-handle', // TODO
+    github: 'https://github.com/your-handle', // TODO
+  },
+} as const;
+
+export const nav = [
+  { label: 'Work', href: '#work' },
+  { label: 'About', href: '#about' },
+  { label: 'Experience', href: '#experience' },
+] as const;
+
+export const disciplines = [
+  { index: '01', label: 'Product design' },
+  { index: '02', label: 'Front-end engineering' },
+  { index: '03', label: 'AI interfaces' },
+] as const;
