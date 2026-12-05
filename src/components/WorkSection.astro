@@ -19,6 +19,14 @@ const delays = projects.map(({ data }) => {
 });
 
 const count = String(projects.length).padStart(2, '0');
+const isEmpty = projects.length === 0;
+
+// Never ship an empty work section: fail the production build instead
+if (isEmpty && import.meta.env.PROD) {
+  throw new Error(
+    'Selected Work has no projects. Add a file to src/content/projects/ or set draft: false.',
+  );
+}
 ---
 
 <section id="work" class="py-24 md:py-32 lg:py-40" aria-labelledby="work-title">
@@ -41,13 +49,30 @@ const count = String(projects.length).padStart(2, '0');
       </p>
     </header>
 
-    <div class="mt-14 grid grid-cols-1 gap-5 md:mt-16 md:grid-cols-2 lg:mt-20 lg:gap-6">
-      {
-        projects.map((project, i) => (
-          <ProjectCard project={project} index={i} revealDelay={delays[i]} />
-        ))
-      }
-    </div>
+    {
+      isEmpty ? (
+        /* Dev only (production fails the build above). Usually means the dev
+           server was running when the content collection was first added. */
+        <div
+          role="status"
+          class="mt-14 rounded-[20px] border border-dashed border-line px-6 py-12 text-center md:mt-16 lg:mt-20"
+        >
+          <p class="text-[15px] text-fg">No projects loaded.</p>
+          <p class="mx-auto mt-2 max-w-[52ch] text-[14px] leading-[1.6] text-muted">
+            If you just switched branches, stop the dev server (Ctrl + C) and run{' '}
+            <code class="font-mono text-[13px] whitespace-nowrap text-fg">npm run dev</code> again.
+            Otherwise, check for files in{' '}
+            <code class="font-mono text-[13px] whitespace-nowrap text-fg">src/content/projects/</code>.
+          </p>
+        </div>
+      ) : (
+        <div class="mt-14 grid grid-cols-1 gap-5 md:mt-16 md:grid-cols-2 lg:mt-20 lg:gap-6">
+          {projects.map((project, i) => (
+            <ProjectCard project={project} index={i} revealDelay={delays[i]} />
+          ))}
+        </div>
+      )
+    }
 
     <div
       class="mt-14 flex flex-col gap-4 border-t border-line pt-8 sm:flex-row sm:items-center sm:justify-between md:mt-16"

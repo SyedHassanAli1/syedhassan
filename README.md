@@ -126,6 +126,10 @@ One line in `src/styles/global.css`:
 | `main`              | Approved, production-ready code                 | Live site (Netlify) |
 | `under-development` | New work, for local testing and review          | Not deployed        |
 
+> **Restart the dev server after switching branches if** the other branch changed
+> `package.json` (run `npm install` first) or `src/content.config.ts`. Otherwise a browser
+> refresh is enough. Symptom of a missed restart: the Work section says "No projects loaded".
+
 1. New work lands on `under-development`.
 2. Pull it in GitHub Desktop, run `npm install` (if `package.json` changed), then `npm run dev` and review.
 3. Before approving, run `npm run build` and `npm run preview` to check the production build.
