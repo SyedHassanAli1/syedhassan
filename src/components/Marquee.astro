@@ -1,0 +1,60 @@
+---
+/**
+ * Infinite, slow-scrolling strip of names.
+ * - Pure CSS loop: two identical lists, the track moves by exactly -50%.
+ * - Pauses on hover and via a visible Pause button (WCAG 2.2.2).
+ * - prefers-reduced-motion: no movement, shown as a static wrapped list.
+ * - Screen readers get the list once; the loop copy is aria-hidden.
+ */
+interface Props {
+  title: string;
+  items: readonly string[];
+  /** Seconds for one full loop. ~40px/s reads as calm; raise it if you add more names */
+  duration?: number;
+}
+
+const { title, items, duration = 90 } = Astro.props;
+const id = `marquee-${Math.random().toString(36).slice(2, 8)}`;
+---
+
+<div data-marquee-root>
+  <div class="container-x">
+    <div class="flex items-center justify-between gap-6 border-t border-line pt-8">
+      <h3 id={`${id}-title`} class="font-mono text-[11px] tracking-[0.08em] text-muted uppercase">{title}</h3>
+      <button
+        type="button"
+        class="cursor-pointer font-mono text-[11px] tracking-[0.08em] text-muted uppercase hover:text-fg motion-reduce:hidden"
+        aria-controls={id}
+        aria-pressed="false"
+        data-marquee-toggle
+      >
+        Pause
+      </button>
+    </div>
+  </div>
+
+  <div id={id} class="marquee mt-8 md:mt-10" style={`--marquee-duration: ${duration}s`} data-marquee>
+    <div class="marquee__track">
+      <ul class="marquee__list" aria-labelledby={`${id}-title`}>
+        {items.map((item) => <li class="marquee__item">{item}</li>)}
+      </ul>
+      <ul class="marquee__list" aria-hidden="true">
+        {items.map((item) => <li class="marquee__item">{item}</li>)}
+      </ul>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-marquee-root]').forEach((root) => {
+    const toggle = root.querySelector<HTMLButtonElement>('[data-marquee-toggle]');
+    const marquee = root.querySelector<HTMLElement>('[data-marquee]');
+    if (!toggle || !marquee) return;
+
+    toggle.addEventListener('click', () => {
+      const paused = marquee.classList.toggle('is-paused');
+      toggle.setAttribute('aria-pressed', String(paused));
+      toggle.textContent = paused ? 'Play' : 'Pause';
+    });
+  });
+</script>

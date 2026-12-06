@@ -60,6 +60,7 @@ src/
     ContactSection.astro   ← Contact: large email + copy button
     Footer.astro           ← Footer (also on case-study pages)
     LocalTime.astro        ← Live Dubai clock, used in hero and footer
+    Marquee.astro          ← Scrolling strip of names (organisations), pausable
     ProjectCard.astro      ← project card (feature / half / wide)
     Icon.astro             ← hand-drawn 16px icons
   pages/

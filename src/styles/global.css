@@ -390,6 +390,89 @@
   }
 }
 
+/* ------------------------------------------------------------------
+   Marquee: one track holding two identical lists, moved by -50%
+------------------------------------------------------------------- */
+.marquee {
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+}
+.marquee__track {
+  display: flex;
+  width: max-content;
+  animation: marquee var(--marquee-duration, 90s) linear infinite;
+}
+.marquee:hover .marquee__track,
+.marquee.is-paused .marquee__track {
+  animation-play-state: paused;
+}
+.marquee__list {
+  display: flex;
+  flex-shrink: 0;
+}
+.marquee__item {
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+  font-size: clamp(1.25rem, 2.2vw, 2rem);
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+  color: var(--color-muted);
+  transition: color 0.3s var(--ease-out-quart);
+}
+/* A dot after every item (including the last) keeps the loop seamless */
+.marquee__item::after {
+  content: '';
+  width: 5px;
+  height: 5px;
+  border-radius: 999px;
+  background-color: var(--color-subtle);
+  margin-inline: clamp(1.5rem, 3vw, 2.75rem);
+}
+@media (hover: hover) {
+  .marquee__item:hover {
+    color: var(--color-fg);
+  }
+}
+
+@keyframes marquee {
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee {
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+  .marquee__track {
+    animation: none;
+    width: auto;
+  }
+  .marquee__track > [aria-hidden='true'] {
+    display: none;
+  }
+  .marquee__list {
+    flex-wrap: wrap;
+    row-gap: 0.75rem;
+    column-gap: clamp(1.5rem, 3vw, 2.75rem);
+    flex-shrink: 1;
+    padding-inline: clamp(1.25rem, 4vw, 3.5rem);
+    max-width: 1440px;
+    margin-inline: auto;
+  }
+  .marquee__item {
+    font-size: clamp(1.125rem, 1.8vw, 1.5rem);
+  }
+  /* Static list: separators would dangle at line ends, so spacing does the work */
+  .marquee__item::after {
+    display: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .js .pipeline__connector {
     transform: none;
