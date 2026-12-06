@@ -1,10 +1,9 @@
 ---
 import Icon from './Icon.astro';
-import Marquee from './Marquee.astro';
 import { experience, type ExperienceEntry } from '../config/experience';
 import { site } from '../config/site';
 
-const { summary, organisations } = experience;
+const { summary } = experience;
 
 // Newest first, whatever order the data file uses
 const entries = [...experience.entries].sort((a, b) => b.start.localeCompare(a.start));
@@ -141,10 +140,5 @@ const isCompact = (entry: ExperienceEntry) => !entry.summary;
         })
       }
     </ol>
-  </div>
-
-  <!-- Organisations, as a slow marquee -->
-  <div class="mt-20 md:mt-24 lg:mt-28" data-reveal>
-    <Marquee title="Organisations I’ve designed for" items={organisations.flatMap((group) => group.names)} />
   </div>
 </section>

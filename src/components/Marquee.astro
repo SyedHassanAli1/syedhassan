@@ -11,16 +11,18 @@ interface Props {
   items: readonly string[];
   /** Seconds for one full loop. ~40px/s reads as calm; raise it if you add more names */
   duration?: number;
+  /** Heading level for the title, so the page outline stays correct wherever it's placed */
+  headingLevel?: 'h2' | 'h3';
 }
 
-const { title, items, duration = 90 } = Astro.props;
+const { title, items, duration = 90, headingLevel: Heading = 'h3' } = Astro.props;
 const id = `marquee-${Math.random().toString(36).slice(2, 8)}`;
 ---
 
 <div data-marquee-root>
   <div class="container-x">
     <div class="flex items-center justify-between gap-6 border-t border-line pt-8">
-      <h3 id={`${id}-title`} class="font-mono text-[11px] tracking-[0.08em] text-muted uppercase">{title}</h3>
+      <Heading id={`${id}-title`} class="font-mono text-[11px] tracking-[0.08em] text-muted uppercase">{title}</Heading>
       <button
         type="button"
         class="cursor-pointer font-mono text-[11px] tracking-[0.08em] text-muted uppercase hover:text-fg motion-reduce:hidden"

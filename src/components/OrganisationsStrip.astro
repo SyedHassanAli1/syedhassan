@@ -1,0 +1,14 @@
+---
+/**
+ * Social-proof strip directly under the hero: the organisations
+ * from src/config/experience.ts as a slow, pausable marquee.
+ */
+import Marquee from './Marquee.astro';
+import { experience } from '../config/experience';
+
+const names = experience.organisations.flatMap((group) => group.names);
+---
+
+<section class="pt-10 pb-6 md:pt-14 md:pb-8" data-reveal>
+  <Marquee title="Organisations I’ve designed for" items={names} headingLevel="h2" />
+</section>
