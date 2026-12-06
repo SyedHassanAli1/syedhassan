@@ -62,6 +62,7 @@ src/
     LocalTime.astro        ← Live Dubai clock, used in hero and footer
     OrganisationsStrip.astro ← Organisations strip under the hero
     Marquee.astro          ← Scrolling strip of names, pausable
+    ThemeToggle.astro      ← Light/dark switch in the header
     ProjectCard.astro      ← project card (feature / half / wide)
     Icon.astro             ← hand-drawn 16px icons
   pages/
@@ -117,6 +118,19 @@ Images are cropped from the top-left, so keep the important part of the visual t
 1. Open `src/config/site.ts` and replace every value marked `TODO`
    (your public email address).
 2. Put your résumé in `public/resume.pdf`.
+
+## Light and dark themes
+
+The site follows the visitor's system setting; the sun/moon button in the header overrides it
+and the choice is remembered. Both palettes live in `src/styles/global.css`:
+
+- `@theme { … }` holds the dark values (the default)
+- `:root[data-theme='light'] { … }` overrides them for light mode
+
+Use tokens, never raw hex values, so new components work in both themes:
+`ink` (background), `raised` (cards), `line`, `fg`, `muted`, `subtle` (decorative only),
+`accent` (lime fills), `accent-ink` (accent as text, outlines, small dots),
+`on-accent` (text placed on a lime fill).
 
 ## Changing the accent colour
 

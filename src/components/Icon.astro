@@ -3,7 +3,7 @@
  * Small, hand-tuned stroke icons drawn on a 16px grid.
  */
 interface Props {
-  name: 'arrow-down' | 'arrow-up' | 'arrow-up-right' | 'copy' | 'check';
+  name: 'arrow-down' | 'arrow-up' | 'arrow-up-right' | 'copy' | 'check' | 'sun' | 'moon';
   class?: string;
   size?: number;
 }
@@ -29,4 +29,13 @@ const { name, class: className, size = 16 } = Astro.props;
   {name === 'arrow-up-right' && <path d="M4.75 11.25 11.25 4.75M5.5 4.75h5.75v5.75" />}
   {name === 'copy' && <path d="M5.75 5.75v-2a1 1 0 0 1 1-1h6.5a1 1 0 0 1 1 1v6.5a1 1 0 0 1-1 1h-2M2.75 6.75a1 1 0 0 1 1-1h6.5a1 1 0 0 1 1 1v6.5a1 1 0 0 1-1 1h-6.5a1 1 0 0 1-1-1z" />}
   {name === 'check' && <path d="M3 8.5 6.5 12 13 4.5" />}
+  {
+    name === 'sun' && (
+      <>
+        <circle cx="8" cy="8" r="2.75" />
+        <path d="M8 1.75v1.5M8 12.75v1.5M1.75 8h1.5M12.75 8h1.5M3.58 3.58l1.06 1.06M11.36 11.36l1.06 1.06M3.58 12.42l1.06-1.06M11.36 4.64l1.06-1.06" />
+      </>
+    )
+  }
+  {name === 'moon' && <path d="M13.25 9.6A5.5 5.5 0 0 1 6.4 2.75a5.5 5.5 0 1 0 6.85 6.85z" />}
 </svg>

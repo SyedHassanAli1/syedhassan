@@ -1,0 +1,72 @@
+---
+/**
+ * Light/dark switch. The initial theme is set in BaseLayout's <head>
+ * (stored choice, else the system setting) so the page never flashes.
+ * Shows the icon of the theme you'd switch TO.
+ */
+import Icon from './Icon.astro';
+
+interface Props {
+  class?: string;
+}
+
+const { class: className } = Astro.props;
+---
+
+<button
+  type="button"
+  class:list={[
+    'theme-toggle grid size-10 cursor-pointer place-items-center rounded-full border border-line text-fg transition-colors duration-300 hover:border-fg',
+    className,
+  ]}
+  aria-label="Switch to light theme"
+  data-theme-toggle
+>
+  <Icon name="sun" size={16} class="theme-toggle__sun" />
+  <Icon name="moon" size={16} class="theme-toggle__moon" />
+</button>
+
+<script>
+  const root = document.documentElement;
+  const toggles = document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]');
+  const themeColor = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+  const systemLight = window.matchMedia('(prefers-color-scheme: light)');
+
+  type Theme = 'light' | 'dark';
+  const BROWSER_BAR: Record<Theme, string> = { dark: '#0b0b0a', light: '#f6f5f1' };
+
+  const stored = (): Theme | null => {
+    try {
+      const value = localStorage.getItem('theme');
+      return value === 'light' || value === 'dark' ? value : null;
+    } catch {
+      return null;
+    }
+  };
+
+  const apply = (theme: Theme) => {
+    root.dataset.theme = theme;
+    themeColor?.setAttribute('content', BROWSER_BAR[theme]);
+    const next = theme === 'dark' ? 'light' : 'dark';
+    toggles.forEach((toggle) => toggle.setAttribute('aria-label', `Switch to ${next} theme`));
+  };
+
+  apply((root.dataset.theme as Theme) ?? 'dark');
+
+  toggles.forEach((toggle) =>
+    toggle.addEventListener('click', () => {
+      const next: Theme = root.dataset.theme === 'light' ? 'dark' : 'light';
+      apply(next);
+      try {
+        localStorage.setItem('theme', next);
+      } catch {
+        /* private mode: the choice just won't persist */
+      }
+    }),
+  );
+
+  // Follow the system setting live, until the visitor picks a theme themselves
+  systemLight.addEventListener('change', (event) => {
+    if (!stored()) apply(event.matches ? 'light' : 'dark');
+  });
+</script>

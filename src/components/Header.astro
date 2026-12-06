@@ -1,5 +1,6 @@
 ---
 import Icon from './Icon.astro';
+import ThemeToggle from './ThemeToggle.astro';
 import { site, nav } from '../config/site';
 ---
 
@@ -33,21 +34,25 @@ import { site, nav } from '../config/site';
           </a>
         </li>
       </ul>
+      <ThemeToggle />
       <a href={`mailto:${site.email}`} class="btn-outline group">
         Let’s talk
         <Icon name="arrow-up-right" size={14} class="arrow-shift arrow-shift--diag" />
       </a>
     </nav>
 
-    <button
-      type="button"
-      class="-mr-2 inline-flex h-10 items-center px-2 text-[14px] font-medium text-fg md:hidden"
-      aria-expanded="false"
-      aria-controls="mobile-menu"
-      data-menu-toggle
-    >
-      <span data-menu-label>Menu</span>
-    </button>
+    <div class="flex items-center gap-3 md:hidden">
+      <ThemeToggle />
+      <button
+        type="button"
+        class="-mr-2 inline-flex h-10 items-center px-2 text-[14px] font-medium text-fg"
+        aria-expanded="false"
+        aria-controls="mobile-menu"
+        data-menu-toggle
+      >
+        <span data-menu-label>Menu</span>
+      </button>
+    </div>
   </div>
 </header>
 

@@ -22,7 +22,7 @@ const titleId = `project-${project.id}`;
 <article
   class:list={[
     'project-card group relative flex flex-col overflow-hidden rounded-[20px] border border-line bg-raised',
-    'has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-4 has-[a:focus-visible]:outline-accent',
+    'has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-4 has-[a:focus-visible]:outline-accent-ink',
     isFull && 'md:col-span-2 lg:grid lg:grid-cols-12',
   ]}
   aria-labelledby={titleId}
@@ -66,7 +66,7 @@ const titleId = `project-${project.id}`;
         {
           concept && (
             <span class="inline-flex items-center gap-1.5 text-[12px] text-fg">
-              <span class="size-1.5 rounded-full bg-accent" aria-hidden="true" />
+              <span class="size-1.5 rounded-full bg-accent-ink" aria-hidden="true" />
               Concept
             </span>
           )

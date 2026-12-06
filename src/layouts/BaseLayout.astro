@@ -14,7 +14,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site ?? site.url);
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -30,9 +30,25 @@ const canonical = new URL(Astro.url.pathname, Astro.site ?? site.url);
     <meta property="og:url" content={canonical} />
     <meta name="twitter:card" content="summary_large_image" />
 
-    <!-- Lets CSS know JS is available before first paint (scroll reveals) -->
+    <!--
+      Runs before first paint: marks JS as available (scroll reveals) and sets
+      the theme from the visitor's saved choice, else their system setting.
+    -->
     <script is:inline>
-      document.documentElement.classList.add('js');
+      (function () {
+        var root = document.documentElement;
+        root.classList.add('js');
+        var theme;
+        try {
+          theme = localStorage.getItem('theme');
+        } catch (e) {}
+        if (theme !== 'light' && theme !== 'dark') {
+          theme = window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+        }
+        root.dataset.theme = theme;
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute('content', theme === 'light' ? '#f6f5f1' : '#0b0b0a');
+      })();
     </script>
   </head>
   <body>
