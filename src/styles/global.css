@@ -280,7 +280,14 @@
     color 0.35s var(--ease-out-quart);
 }
 
+.about-portrait img {
+  transition: transform 1.2s var(--ease-out-expo);
+}
+
 @media (hover: hover) {
+  .about-portrait:hover img {
+    transform: scale(1.025);
+  }
   .project-card:hover .project-card__media img {
     transform: scale(1.025);
   }
@@ -332,7 +339,8 @@
     transform: none;
     transition: none;
   }
-  .project-card__media img {
+  .project-card__media img,
+  .about-portrait img {
     transition: none;
   }
   .mask-line > span,

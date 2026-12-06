@@ -1,0 +1,108 @@
+---
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import { about } from '../config/about';
+import portraitPlaceholder from '../assets/portrait-placeholder.svg';
+
+const { statement, bio, facts, showPortrait, portraitAlt, offTheClock } = about;
+
+// Use src/assets/portrait.* when it exists; otherwise fall back to the placeholder frame
+const portraitFiles = import.meta.glob<{ default: ImageMetadata }>(
+  '../assets/portrait.{jpg,jpeg,png,webp}',
+  { eager: true },
+);
+const realPortrait = Object.values(portraitFiles)[0]?.default;
+const portrait = realPortrait ?? portraitPlaceholder;
+---
+
+<section
+  id="about"
+  class="pt-8 pb-24 md:pt-12 md:pb-32 lg:pt-16 lg:pb-40"
+  aria-labelledby="about-title"
+>
+  <div class="container-x">
+    <h2
+      id="about-title"
+      class="text-[clamp(2.5rem,5.2vw,4.75rem)] leading-[0.95] font-medium tracking-[-0.045em] text-fg"
+      data-reveal
+    >
+      About
+    </h2>
+
+    <div class="mt-8 grid gap-12 md:mt-10 md:gap-14 lg:mt-12 lg:grid-cols-12 lg:gap-8">
+      <!-- Left: statement, portrait -->
+      <div class="lg:col-span-5">
+        <p
+          class="max-w-[24ch] text-[clamp(1.5rem,2.3vw,2.125rem)] leading-[1.22] tracking-[-0.025em] text-pretty text-fg"
+          data-reveal
+          style="--reveal-delay: 80ms"
+        >
+          {statement}
+        </p>
+
+        {
+          showPortrait && (
+            <figure
+              class="about-portrait mt-10 aspect-[4/5] max-w-[420px] overflow-hidden rounded-[20px] border border-line bg-raised md:mt-12"
+              data-reveal
+              style="--reveal-delay: 140ms"
+            >
+              <Image
+                src={portrait}
+                alt={realPortrait ? portraitAlt : ''}
+                widths={[420, 640, 840]}
+                sizes="(min-width: 1024px) 420px, (min-width: 640px) 420px, 100vw"
+                class="h-full w-full object-cover"
+                loading="lazy"
+                decoding="async"
+              />
+            </figure>
+          )
+        }
+      </div>
+
+      <!-- Right: bio and facts -->
+      <div class="lg:col-span-6 lg:col-start-7">
+        <div class="max-w-[58ch] space-y-5 text-[16px] leading-[1.7] text-pretty text-muted sm:text-[17px]" data-reveal style="--reveal-delay: 120ms">
+          {bio.map((paragraph) => <p>{paragraph}</p>)}
+        </div>
+
+        <dl
+          class="mt-12 grid grid-cols-1 border-t border-line sm:grid-cols-2 sm:gap-x-8 md:mt-14"
+          data-reveal
+          style="--reveal-delay: 180ms"
+        >
+          {
+            facts.map((fact) => (
+              <div class="border-b border-line py-4 max-sm:last:border-b-0">
+                <dt class="font-mono text-[11px] tracking-[0.06em] text-muted uppercase">{fact.label}</dt>
+                <dd class="mt-1.5 text-[15px] text-fg">{fact.value}</dd>
+              </div>
+            ))
+          }
+        </dl>
+      </div>
+    </div>
+
+    {
+      offTheClock.length > 0 && (
+        <div class="mt-20 border-t border-line pt-8 md:mt-24 lg:mt-28" data-reveal>
+          <h3 class="font-mono text-[11px] tracking-[0.08em] text-muted uppercase">Off the clock</h3>
+          <ol class="mt-8 grid gap-8 md:grid-cols-3 md:gap-8">
+            {offTheClock.map((item, i) => (
+              <li class="grid grid-cols-[2.25rem_1fr] items-baseline md:grid-cols-[2.5rem_1fr]">
+                <span class="font-mono text-[11px] text-subtle" aria-hidden="true">
+                  {String(i + 1).padStart(2, '0')}
+                </span>
+                <div>
+                  <p class="text-[17px] font-medium tracking-[-0.015em] text-fg">{item.title}</p>
+                  <p class="mt-2 max-w-[34ch] text-[15px] leading-[1.6] text-muted">{item.text}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </div>
+      )
+    }
+  </div>
+</section>

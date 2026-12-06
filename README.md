@@ -41,6 +41,7 @@ public/
 src/
   config/site.ts           ← your name, links, email, availability (edit here)
   config/expertise.ts      ← Expertise section text (edit here)
+  config/about.ts          ← About section text, facts, off-the-clock (edit here)
   content.config.ts        ← the validated shape of a project
   content/projects/*.md    ← one file per project (placeholders for now)
   assets/projects/         ← project cover images
@@ -51,6 +52,7 @@ src/
     Hero.astro             ← hero section + live Dubai clock
     WorkSection.astro      ← Selected Work section
     ExpertiseSection.astro ← Expertise section
+    AboutSection.astro     ← About section (portrait: add src/assets/portrait.jpg)
     ProjectCard.astro      ← project card (feature / half / wide)
     Icon.astro             ← hand-drawn 16px icons
   pages/
