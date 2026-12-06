@@ -57,6 +57,9 @@ src/
     AboutSection.astro     ← About section (portrait: add src/assets/portrait.jpg)
     ProcessSection.astro   ← How I work section
     ExperienceSection.astro← Experience timeline
+    ContactSection.astro   ← Contact: large email + copy button
+    Footer.astro           ← Footer (also on case-study pages)
+    LocalTime.astro        ← Live Dubai clock, used in hero and footer
     ProjectCard.astro      ← project card (feature / half / wide)
     Icon.astro             ← hand-drawn 16px icons
   pages/
@@ -110,7 +113,7 @@ Images are cropped from the top-left, so keep the important part of the visual t
 ## Before you deploy
 
 1. Open `src/config/site.ts` and replace every value marked `TODO`
-   (email, LinkedIn, GitHub).
+   (your public email address).
 2. Put your résumé in `public/resume.pdf`.
 
 ## Changing the accent colour

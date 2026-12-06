@@ -1,5 +1,6 @@
 ---
 import Icon from './Icon.astro';
+import LocalTime from './LocalTime.astro';
 import { site, disciplines } from '../config/site';
 ---
 
@@ -19,7 +20,7 @@ import { site, disciplines } from '../config/site';
         <span class="h-3 w-px bg-line" aria-hidden="true"></span>
         <span class="font-mono text-[12px] tabular-nums">
           <span class="sr-only">Local time </span>
-          <time data-local-time data-tz={site.timeZone}>--:--</time>
+          <LocalTime />
           <span class="ml-1 text-subtle">{site.timeZoneLabel}</span>
         </span>
       </p>
@@ -103,26 +104,3 @@ import { site, disciplines } from '../config/site';
   </div>
 </section>
 
-<script>
-  // Live local time, refreshed on the minute
-  const el = document.querySelector<HTMLTimeElement>('[data-local-time]');
-
-  if (el) {
-    const timeZone = el.dataset.tz ?? 'UTC';
-    const format = new Intl.DateTimeFormat('en-GB', {
-      hour: '2-digit',
-      minute: '2-digit',
-      hour12: false,
-      timeZone,
-    });
-
-    const tick = () => {
-      const now = new Date();
-      el.textContent = format.format(now);
-      el.dateTime = now.toISOString();
-      window.setTimeout(tick, 60_000 - (now.getSeconds() * 1000 + now.getMilliseconds()));
-    };
-
-    tick();
-  }
-</script>

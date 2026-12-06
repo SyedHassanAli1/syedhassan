@@ -1,0 +1,47 @@
+---
+/**
+ * Live local time (HH:MM), refreshed on the minute.
+ * Any number of instances can be on a page; one script updates them all.
+ */
+import { site } from '../config/site';
+
+interface Props {
+  class?: string;
+}
+
+const { class: className } = Astro.props;
+---
+
+<time class={className} data-local-time data-tz={site.timeZone}>--:--</time>
+
+<script>
+  const clocks = document.querySelectorAll<HTMLTimeElement>('[data-local-time]');
+
+  if (clocks.length) {
+    const formatters = new Map<string, Intl.DateTimeFormat>();
+    const formatFor = (timeZone: string) => {
+      let format = formatters.get(timeZone);
+      if (!format) {
+        format = new Intl.DateTimeFormat('en-GB', {
+          hour: '2-digit',
+          minute: '2-digit',
+          hour12: false,
+          timeZone,
+        });
+        formatters.set(timeZone, format);
+      }
+      return format;
+    };
+
+    const tick = () => {
+      const now = new Date();
+      clocks.forEach((clock) => {
+        clock.textContent = formatFor(clock.dataset.tz ?? 'UTC').format(now);
+        clock.dateTime = now.toISOString();
+      });
+      window.setTimeout(tick, 60_000 - (now.getSeconds() * 1000 + now.getMilliseconds()));
+    };
+
+    tick();
+  }
+</script>

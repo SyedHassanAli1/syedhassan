@@ -1,0 +1,32 @@
+---
+import Icon from './Icon.astro';
+import LocalTime from './LocalTime.astro';
+import { site } from '../config/site';
+
+const year = new Date().getFullYear();
+---
+
+<footer class="border-t border-line">
+  <div
+    class="container-x flex flex-col gap-4 py-8 text-[13px] text-muted md:flex-row md:items-center md:justify-between md:gap-8"
+  >
+    <p>© {year} {site.name}</p>
+
+    <p>
+      Designed and built by me · Astro &amp; Tailwind ·{' '}
+      <a href={site.sourceUrl} target="_blank" rel="noopener" class="link-line hover:text-fg">Source</a>
+    </p>
+
+    <div class="flex items-center gap-6">
+      <p class="font-mono text-[12px] tabular-nums">
+        <span class="sr-only">Local time: </span>
+        Dubai <LocalTime class="text-fg" />{' '}
+        <span class="text-subtle">{site.timeZoneLabel}</span>
+      </p>
+      <a href="#" class="group inline-flex items-center gap-1.5 hover:text-fg">
+        <span class="link-line">Back to top</span>
+        <Icon name="arrow-up" size={12} class="arrow-shift arrow-shift--up" />
+      </a>
+    </div>
+  </div>
+</footer>

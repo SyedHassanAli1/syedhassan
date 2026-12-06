@@ -162,6 +162,22 @@
   .group:hover .arrow-shift--diag {
     transform: translate(2px, -2px);
   }
+  .group:hover .arrow-shift--up {
+    transform: translateY(-3px);
+  }
+
+  /* Contact email: a heavier underline that draws in on hover */
+  .contact-email__text {
+    background-image: linear-gradient(currentColor, currentColor);
+    background-size: 0% 2px;
+    background-position: 0 92%;
+    background-repeat: no-repeat;
+    transition: background-size 0.6s var(--ease-out-expo);
+  }
+  .contact-email:hover .contact-email__text,
+  .contact-email:focus-visible .contact-email__text {
+    background-size: 100% 2px;
+  }
 }
 
 /* ------------------------------------------------------------------
@@ -407,6 +423,7 @@
   }
   .arrow-shift,
   .link-line,
+  .contact-email__text,
   .btn-primary,
   .btn-outline {
     transition: none;

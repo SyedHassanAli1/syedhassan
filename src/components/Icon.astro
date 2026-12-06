@@ -3,7 +3,7 @@
  * Small, hand-tuned stroke icons drawn on a 16px grid.
  */
 interface Props {
-  name: 'arrow-down' | 'arrow-up-right';
+  name: 'arrow-down' | 'arrow-up' | 'arrow-up-right' | 'copy' | 'check';
   class?: string;
   size?: number;
 }
@@ -25,5 +25,8 @@ const { name, class: className, size = 16 } = Astro.props;
   focusable="false"
 >
   {name === 'arrow-down' && <path d="M8 2.75v10.5M3.75 9 8 13.25 12.25 9" />}
+  {name === 'arrow-up' && <path d="M8 13.25V2.75M3.75 7 8 2.75 12.25 7" />}
   {name === 'arrow-up-right' && <path d="M4.75 11.25 11.25 4.75M5.5 4.75h5.75v5.75" />}
+  {name === 'copy' && <path d="M5.75 5.75v-2a1 1 0 0 1 1-1h6.5a1 1 0 0 1 1 1v6.5a1 1 0 0 1-1 1h-2M2.75 6.75a1 1 0 0 1 1-1h6.5a1 1 0 0 1 1 1v6.5a1 1 0 0 1-1 1h-6.5a1 1 0 0 1-1-1z" />}
+  {name === 'check' && <path d="M3 8.5 6.5 12 13 4.5" />}
 </svg>

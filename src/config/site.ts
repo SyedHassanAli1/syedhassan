@@ -16,9 +16,11 @@ export const site = {
   availability: 'Open to senior product design roles',
   description:
     'Syed Hassan is a senior product designer and front-end engineer in Dubai, designing AI-first product experiences and building them in code.',
+  responseNote: 'I usually reply within a day.',
+  sourceUrl: 'https://github.com/SyedHassanAli1/syedhassan',
   social: {
-    linkedin: 'https://www.linkedin.com/in/your-handle', // TODO
-    github: 'https://github.com/your-handle', // TODO
+    linkedin: 'https://www.linkedin.com/in/syedhassanali01',
+    github: 'https://github.com/SyedHassanAli1',
   },
 } as const;
 
