@@ -330,7 +330,45 @@
   }
 }
 
+/* ------------------------------------------------------------------
+   Design → code pipeline
+   Connectors draw in sequence once the pipeline is revealed:
+   downward on small screens, left-to-right from 1024px.
+------------------------------------------------------------------- */
+.js .pipeline__connector {
+  transform: scaleY(0);
+  transform-origin: top;
+  transition: transform 0.45s var(--ease-out-quart);
+  transition-delay: calc(var(--seg, 0) * 180ms + 250ms);
+}
+.js .pipeline__dot {
+  opacity: 0;
+  transition: opacity 0.4s var(--ease-out-quart);
+  transition-delay: calc(4 * 180ms + 400ms);
+}
+.js .pipeline.is-revealed .pipeline__connector {
+  transform: none;
+}
+.js .pipeline.is-revealed .pipeline__dot {
+  opacity: 1;
+}
+
+@media (min-width: 1024px) {
+  .js .pipeline__connector {
+    transform: scaleX(0);
+    transform-origin: left;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .js .pipeline__connector {
+    transform: none;
+    transition: none;
+  }
+  .js .pipeline__dot {
+    opacity: 1;
+    transition: none;
+  }
   .expertise-row__title {
     transition: none;
   }
