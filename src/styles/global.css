@@ -291,7 +291,42 @@
   }
 }
 
+/* ------------------------------------------------------------------
+   Expertise rows
+------------------------------------------------------------------- */
+/* Rows are also [data-reveal] elements: one combined transition so the
+   reveal and the hover border don't override each other. */
+.expertise-row,
+.js .expertise-row[data-reveal] {
+  transition:
+    opacity 0.9s var(--ease-out-expo),
+    transform 1.1s var(--ease-out-expo),
+    border-color 0.4s var(--ease-out-quart);
+  transition-delay: var(--reveal-delay, 0ms), var(--reveal-delay, 0ms), 0ms;
+}
+.expertise-row__index {
+  transition: color 0.3s var(--ease-out-quart);
+}
+.expertise-row__title {
+  transition: transform 0.6s var(--ease-out-expo);
+}
+
+@media (hover: hover) {
+  .expertise-row:hover {
+    border-bottom-color: #4a4843;
+  }
+  .expertise-row:hover .expertise-row__index {
+    color: var(--color-accent);
+  }
+  .expertise-row:hover .expertise-row__title {
+    transform: translateX(4px);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .expertise-row__title {
+    transition: none;
+  }
   .js [data-reveal] {
     opacity: 1;
     transform: none;
