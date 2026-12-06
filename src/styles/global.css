@@ -326,7 +326,7 @@
     color: var(--color-accent);
   }
   .expertise-row:hover .expertise-row__title {
-    transform: translateX(4px);
+    transform: translateX(8px);
   }
 }
 

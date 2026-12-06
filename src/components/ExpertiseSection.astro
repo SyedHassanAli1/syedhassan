@@ -10,40 +10,40 @@ const count = String(themes.length).padStart(2, '0');
   class="pt-8 pb-24 md:pt-12 md:pb-32 lg:pt-16 lg:pb-40"
   aria-labelledby="expertise-title"
 >
-  <div class="container-x grid gap-12 md:gap-14 lg:grid-cols-12 lg:gap-8">
-    <!-- Left: heading, pinned while the list scrolls (desktop) -->
-    <div class="lg:col-span-4">
-      <header class="lg:sticky lg:top-32" data-reveal>
-        <h2
-          id="expertise-title"
-          class="flex items-start gap-3 text-[clamp(2.5rem,5.2vw,4.75rem)] leading-[0.95] font-medium tracking-[-0.045em] text-fg"
-        >
-          Expertise
-          <span class="mt-[0.35em] font-mono text-[12px] tracking-normal text-muted" aria-hidden="true">
-            ({count})
-          </span>
-        </h2>
-        <p class="mt-6 max-w-[34ch] text-[16px] leading-[1.6] text-pretty text-muted">{intro}</p>
-      </header>
-    </div>
+  <div class="container-x">
+    <header class="grid gap-8 lg:grid-cols-12 lg:items-end lg:gap-8" data-reveal>
+      <h2
+        id="expertise-title"
+        class="flex items-start gap-3 text-[clamp(2.5rem,5.2vw,4.75rem)] leading-[0.95] font-medium tracking-[-0.045em] text-fg lg:col-span-7"
+      >
+        Expertise
+        <span class="mt-[0.35em] font-mono text-[12px] tracking-normal text-muted" aria-hidden="true">
+          ({count})
+        </span>
+      </h2>
+      <p class="max-w-[40ch] text-[16px] leading-[1.6] text-pretty text-muted lg:col-span-4 lg:col-start-9">
+        {intro}
+      </p>
+    </header>
 
-    <!-- Right: themes -->
-    <ol class="border-t border-line lg:col-span-7 lg:col-start-6">
+    <!-- Full-width rows: large title left, details right -->
+    <ol class="mt-14 border-t border-line md:mt-16 lg:mt-20">
       {
         themes.map((theme, i) => (
           <li
-            class="expertise-row grid grid-cols-[2.25rem_1fr] items-baseline border-b border-line py-8 md:grid-cols-[3.5rem_1fr] md:py-10"
+            class="expertise-row grid gap-5 border-b border-line py-8 md:py-10 lg:grid-cols-12 lg:items-baseline lg:gap-8 lg:py-12"
             data-reveal
             style={i > 0 ? `--reveal-delay: ${Math.min(i, 3) * 70}ms` : undefined}
           >
-            <span class="expertise-row__index font-mono text-[11px] text-subtle" aria-hidden="true">
-              {String(i + 1).padStart(2, '0')}
-            </span>
-            <div>
-              <h3 class="expertise-row__title text-[clamp(1.5rem,2.6vw,2.25rem)] leading-[1.05] font-medium tracking-[-0.035em] text-fg">
-                {theme.title}
-              </h3>
-              <p class="mt-4 max-w-[52ch] text-[15px] leading-[1.6] text-pretty text-muted sm:text-[16px]">
+            <h3 class="expertise-row__title text-[clamp(2.25rem,4.6vw,4.25rem)] leading-[0.98] font-medium tracking-[-0.045em] text-fg lg:col-span-6">
+              {theme.title}
+            </h3>
+
+            <div class="lg:col-span-5 lg:col-start-8">
+              <span class="expertise-row__index font-mono text-[11px] text-subtle" aria-hidden="true">
+                {String(i + 1).padStart(2, '0')}
+              </span>
+              <p class="mt-3 max-w-[48ch] text-[15px] leading-[1.6] text-pretty text-muted sm:text-[16px]">
                 {theme.description}
               </p>
               <ul
