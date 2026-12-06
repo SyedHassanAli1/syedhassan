@@ -360,6 +360,20 @@
   }
 }
 
+/* ------------------------------------------------------------------
+   Experience timeline: past-role dots pick up the accent on hover
+------------------------------------------------------------------- */
+.timeline-dot {
+  transition:
+    border-color 0.3s var(--ease-out-quart),
+    background-color 0.3s var(--ease-out-quart);
+}
+@media (hover: hover) {
+  .timeline-entry:hover .timeline-dot {
+    border-color: var(--color-accent);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .js .pipeline__connector {
     transform: none;

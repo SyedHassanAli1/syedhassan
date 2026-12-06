@@ -1,0 +1,165 @@
+---
+import Icon from './Icon.astro';
+import { experience, type ExperienceEntry } from '../config/experience';
+import { site } from '../config/site';
+
+const { summary, organisations } = experience;
+
+// Newest first, whatever order the data file uses
+const entries = [...experience.entries].sort((a, b) => b.start.localeCompare(a.start));
+
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const formatMonth = (ym: string) => `${MONTHS[Number(ym.slice(5, 7)) - 1]} ${ym.slice(0, 4)}`;
+const isCompact = (entry: ExperienceEntry) => !entry.summary;
+---
+
+<section
+  id="experience"
+  class="pt-8 pb-24 md:pt-12 md:pb-32 lg:pt-16 lg:pb-40"
+  aria-labelledby="experience-title"
+>
+  <div class="container-x grid gap-12 md:gap-14 lg:grid-cols-12 lg:gap-8">
+    <!-- Left: heading and career summary, pinned on desktop -->
+    <div class="lg:col-span-4">
+      <header class="lg:sticky lg:top-32" data-reveal>
+        <h2
+          id="experience-title"
+          class="text-[clamp(2.5rem,5.2vw,4.75rem)] leading-[0.95] font-medium tracking-[-0.045em] text-fg"
+        >
+          Experience
+        </h2>
+        <ul class="mt-6 space-y-1 font-mono text-[12px] leading-[1.7] text-muted" aria-label="Career summary">
+          {summary.map((line) => <li>{line}</li>)}
+        </ul>
+        <a
+          href={site.resume}
+          target="_blank"
+          rel="noopener"
+          class="group mt-8 inline-flex items-center gap-2 text-[15px] font-medium text-fg"
+        >
+          <span class="link-line">View full résumé</span>
+          <Icon name="arrow-up-right" size={14} class="arrow-shift arrow-shift--diag" />
+        </a>
+      </header>
+    </div>
+
+    <!-- Right: timeline -->
+    <ol class="lg:col-span-7 lg:col-start-6" aria-label="Roles, most recent first">
+      {
+        entries.map((entry, i) => {
+          const current = !entry.end;
+          const compact = isCompact(entry);
+          const last = i === entries.length - 1;
+          return (
+            <li
+              class:list={['timeline-entry relative pl-10 md:pl-12', !last && (compact ? 'pb-10' : 'pb-14 md:pb-16')]}
+              data-reveal
+              style={i > 0 ? `--reveal-delay: ${Math.min(i, 3) * 70}ms` : undefined}
+            >
+              {/* Spine segment to the next entry's dot */}
+              {!last && (
+                <span class="absolute top-[19px] -bottom-[7px] left-[5px] w-px bg-line" aria-hidden="true" />
+              )}
+              <span
+                class:list={[
+                  'timeline-dot absolute top-[7px] left-0 size-[11px] rounded-full',
+                  current ? 'bg-accent' : 'border border-muted bg-ink',
+                ]}
+                aria-hidden="true"
+              />
+
+              <p class="font-mono text-[12px] leading-[1.6] text-muted">
+                <time datetime={entry.start}>{formatMonth(entry.start)}</time>
+                {' — '}
+                {current ? (
+                  <span class="text-fg">Present</span>
+                ) : (
+                  <time datetime={entry.end}>{formatMonth(entry.end!)}</time>
+                )}
+              </p>
+
+              {compact ? (
+                <h3 class="mt-2 text-[17px] leading-[1.35] text-fg">
+                  <span class="font-medium">{entry.company}</span>
+                  <span class="text-muted"> · {entry.title}</span>
+                  <span class="block text-[13px] text-muted">{entry.location}</span>
+                </h3>
+              ) : (
+                <>
+                  <h3 class="mt-3 text-[clamp(1.5rem,2.4vw,2rem)] leading-[1.05] font-medium tracking-[-0.035em] text-fg">
+                    {entry.company}
+                  </h3>
+                  {entry.title && (
+                    <p class="mt-2 text-[16px] text-fg">
+                      {entry.title}
+                      {entry.employment && <span class="text-muted"> · {entry.employment}</span>}
+                    </p>
+                  )}
+                  <p class="mt-1 text-[13px] text-muted">{entry.location}</p>
+
+                  {entry.steps && (
+                    <ol class="mt-5 max-w-[56ch] space-y-2.5 border-l border-line pl-5"aria-label={`Roles at ${entry.company}, most recent first`}>
+                      {entry.steps.map((step, s) => (
+                        <li class="relative flex flex-col gap-x-4 sm:flex-row sm:items-baseline sm:justify-between">
+                          <span
+                            class:list={[
+                              'absolute top-[0.55em] -left-[23.5px] size-[6px] rounded-full',
+                              s === 0 ? 'bg-fg' : 'bg-muted',
+                            ]}
+                            aria-hidden="true"
+                          />
+                          <span class:list={['text-[15px]', s === 0 ? 'text-fg' : 'text-muted']}>{step.title}</span>
+                          <span class="font-mono text-[12px] whitespace-nowrap text-muted">
+                            <time datetime={step.start}>{formatMonth(step.start)}</time>
+                            {' — '}
+                            {step.end ? <time datetime={step.end}>{formatMonth(step.end)}</time> : 'Present'}
+                          </span>
+                        </li>
+                      ))}
+                    </ol>
+                  )}
+
+                  <p class="mt-5 max-w-[56ch] text-[15px] leading-[1.6] text-pretty text-muted sm:text-[16px]">
+                    {entry.summary}
+                  </p>
+
+                  {entry.domains && (
+                    <ul
+                      class="mt-5 flex flex-wrap gap-x-5 gap-y-1.5 font-mono text-[12px] leading-[1.7] text-muted"
+                      aria-label="Domains"
+                    >
+                      {entry.domains.map((domain) => (
+                        <li class="whitespace-nowrap">{domain}</li>
+                      ))}
+                    </ul>
+                  )}
+                </>
+              )}
+            </li>
+          );
+        })
+      }
+    </ol>
+  </div>
+
+  <!-- Organisations -->
+  <div class="container-x">
+    <div class="mt-20 border-t border-line pt-8 md:mt-24 lg:mt-28" data-reveal>
+      <h3 class="font-mono text-[11px] tracking-[0.08em] text-muted uppercase">Organisations I’ve designed for</h3>
+      <div class="mt-8 grid gap-10 md:grid-cols-3 md:gap-8">
+        {
+          organisations.map((group) => (
+            <div>
+              <p class="text-[13px] text-muted">{group.label}</p>
+              <ul class="mt-3 space-y-1.5 text-[16px] leading-[1.45] text-fg">
+                {group.names.map((name) => (
+                  <li>{name}</li>
+                ))}
+              </ul>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+</section>
