@@ -1,0 +1,30 @@
+---
+/** Research findings as "insight → consequence": what I learned, and what I changed because of it. */
+interface Props {
+  items: readonly { insight: string; consequence: string }[];
+}
+
+const { items } = Astro.props;
+---
+
+<ol class="case-block max-w-[760px] border-t border-line" aria-label="Insights and what changed because of them">
+  {
+    items.map((item, i) => (
+      <li class="grid grid-cols-[2.25rem_1fr] items-baseline border-b border-line py-6" data-reveal>
+        <span class="font-mono text-[11px] text-subtle" aria-hidden="true">
+          {String(i + 1).padStart(2, '0')}
+        </span>
+        <div>
+          <p class="text-[17px] leading-[1.5] font-medium text-pretty text-fg">{item.insight}</p>
+          <p class="mt-2 flex gap-2 text-[15px] leading-[1.6] text-pretty text-muted">
+            <span aria-hidden="true">→</span>
+            <span>
+              <span class="sr-only">So: </span>
+              {item.consequence}
+            </span>
+          </p>
+        </div>
+      </li>
+    ))
+  }
+</ol>

@@ -1,0 +1,36 @@
+---
+/** Closes a case study by leading into the next project (wraps to the first). */
+import { getCollection, type CollectionEntry } from 'astro:content';
+import Icon from '../Icon.astro';
+
+interface Props {
+  current: CollectionEntry<'projects'>;
+}
+
+const { current } = Astro.props;
+const projects = (await getCollection('projects', ({ data }) => !data.draft)).sort(
+  (a, b) => a.data.order - b.data.order,
+);
+const index = projects.findIndex((project) => project.id === current.id);
+const next = projects.length > 1 ? projects[(index + 1) % projects.length] : undefined;
+---
+
+{
+  next && (
+    <a
+      href={`/work/${next.id}`}
+      class="project-card group flex flex-col gap-6 border-t border-line pt-10 md:flex-row md:items-end md:justify-between"
+    >
+      <div>
+        <p class="font-mono text-[11px] tracking-[0.08em] text-muted uppercase">Next project</p>
+        <p class="mt-4 text-[13px] text-muted">{next.data.client}</p>
+        <p class="mt-2 text-[clamp(2rem,4.5vw,4rem)] leading-[1] font-medium tracking-[-0.045em] text-fg">
+          {next.data.title}
+        </p>
+      </div>
+      <span class="project-card__arrow grid size-14 shrink-0 place-items-center rounded-full border border-line text-fg">
+        <Icon name="arrow-up-right" size={18} class="arrow-shift arrow-shift--diag" />
+      </span>
+    </a>
+  )
+}

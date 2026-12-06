@@ -1,13 +1,26 @@
 ---
 /**
- * Case study page — placeholder shell.
- * Generated for every project so card links resolve; the full
- * case-study layout is built in a later step.
+ * Project page. Projects with `caseStudy` frontmatter get the full case-study
+ * layout (scan layer + deep layer); others get a simple placeholder shell.
  */
 import { getCollection, render, type CollectionEntry } from 'astro:content';
+import { Image } from 'astro:assets';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Header from '../../components/Header.astro';
 import Footer from '../../components/Footer.astro';
+import Icon from '../../components/Icon.astro';
+import Pipeline from '../../components/Pipeline.astro';
+import AtAGlance from '../../components/case/AtAGlance.astro';
+import Toc from '../../components/case/Toc.astro';
+import Figure from '../../components/case/Figure.astro';
+import BeforeAfter from '../../components/case/BeforeAfter.astro';
+import Insights from '../../components/case/Insights.astro';
+import Constraints from '../../components/case/Constraints.astro';
+import Decision from '../../components/case/Decision.astro';
+import Outcomes from '../../components/case/Outcomes.astro';
+import Quote from '../../components/case/Quote.astro';
+import SuggestionDemo from '../../components/case/SuggestionDemo.astro';
+import NextProject from '../../components/case/NextProject.astro';
 import { site } from '../../config/site';
 
 export async function getStaticPaths() {
@@ -20,20 +33,121 @@ interface Props {
 }
 
 const { project } = Astro.props;
-const { Content } = await render(project);
+const { Content, headings } = await render(project);
+const { title, client, year, summary, caseStudy } = project.data;
+
+// Blocks available inside case-study MDX without importing them
+const blocks = { Figure, BeforeAfter, Insights, Constraints, Decision, Outcomes, Quote, Pipeline, SuggestionDemo };
+
+const details = caseStudy
+  ? [
+      { label: 'Role', value: caseStudy.role },
+      { label: 'Team', value: caseStudy.team },
+      { label: 'Timeline', value: caseStudy.timeline },
+      { label: 'Platform', value: caseStudy.platform },
+    ]
+  : [];
 ---
 
-<BaseLayout title={`${project.data.title} — ${site.name}`} description={project.data.summary}>
+<BaseLayout
+  title={`${title} — ${site.name}`}
+  description={caseStudy ? caseStudy.headline : summary}
+>
   <Header />
-  <main id="main" class="container-x pt-[72px]">
-    <a href="/#work" class="mt-12 inline-flex text-[14px] text-muted hover:text-fg">← All work</a>
-    <p class="mt-16 text-[13px] text-muted">{project.data.client} · {project.data.year}</p>
-    <h1 class="mt-4 max-w-[18ch] text-[clamp(2.5rem,6vw,5rem)] leading-[0.98] font-medium tracking-[-0.045em]">
-      {project.data.title}
-    </h1>
-    <div class="mt-10 max-w-[60ch] pb-32 text-[17px] leading-[1.7] text-muted">
-      <Content />
-    </div>
+  <main id="main" class="pt-[72px]">
+    {
+      caseStudy ? (
+        <article>
+          {/* ── Scan layer ─────────────────────────────────────── */}
+          <header class="container-x pt-10 md:pt-14">
+            <a href="/#work" class="group inline-flex items-center gap-2 text-[14px] text-muted hover:text-fg">
+              <span aria-hidden="true">←</span>
+              <span class="link-line">All work</span>
+            </a>
+
+            {caseStudy.sample && (
+              <p class="mt-10 flex w-fit items-center gap-2 rounded-full border border-dashed border-line-strong px-3 py-1 font-mono text-[11px] tracking-[0.06em] text-muted uppercase">
+                Sample case study · fictional project
+              </p>
+            )}
+
+            <p class="mt-8 text-[14px] text-muted" data-reveal>
+              {client} · {title}
+            </p>
+            <h1
+              class="mt-4 max-w-[22ch] text-[clamp(2.25rem,5.4vw,5rem)] leading-[1.0] font-medium tracking-[-0.045em] text-balance text-fg"
+              data-reveal
+              style="--reveal-delay: 60ms"
+            >
+              {caseStudy.headline}
+            </h1>
+
+            <div class="mt-12 grid gap-8 border-t border-line pt-6 md:mt-16 lg:grid-cols-12 lg:gap-8" data-reveal style="--reveal-delay: 120ms">
+              <dl class="grid grid-cols-2 gap-x-6 gap-y-5 md:grid-cols-4 lg:col-span-9">
+                {details.map((item) => (
+                  <div>
+                    <dt class="font-mono text-[11px] tracking-[0.06em] text-muted uppercase">{item.label}</dt>
+                    <dd class="mt-1.5 text-[15px] leading-[1.45] text-pretty text-fg">{item.value}</dd>
+                  </div>
+                ))}
+              </dl>
+              <div class="lg:col-span-3 lg:text-right">
+                {caseStudy.liveUrl ? (
+                  <a href={caseStudy.liveUrl} target="_blank" rel="noopener" class="btn-outline group">
+                    {caseStudy.liveLabel}
+                    <Icon name="arrow-up-right" size={14} class="arrow-shift arrow-shift--diag" />
+                  </a>
+                ) : (
+                  caseStudy.access && <p class="text-[14px] text-muted">{caseStudy.access}</p>
+                )}
+              </div>
+            </div>
+
+            <figure class="mt-12 md:mt-16" data-reveal style="--reveal-delay: 160ms">
+              <div class="overflow-hidden rounded-[20px] border border-line bg-raised">
+                <Image
+                  src={caseStudy.hero}
+                  alt={caseStudy.heroAlt}
+                  widths={[640, 960, 1440, 2000]}
+                  sizes="(min-width: 1440px) 1328px, 100vw"
+                  class="h-auto w-full"
+                  loading="eager"
+                  fetchpriority="high"
+                />
+              </div>
+              <figcaption class="case-caption">{caseStudy.heroCaption}</figcaption>
+            </figure>
+          </header>
+
+          <div class="container-x mt-20 md:mt-28">
+            <AtAGlance overview={caseStudy.overview} metrics={caseStudy.metrics} />
+          </div>
+
+          {/* ── Deep layer ─────────────────────────────────────── */}
+          <div class="container-x mt-24 grid gap-x-16 md:mt-32 lg:grid-cols-[13rem_minmax(0,1fr)]">
+            <Toc headings={headings} />
+            <div class="case-prose min-w-0">
+              <Content components={blocks} />
+            </div>
+          </div>
+
+          <div class="container-x mt-28 mb-24 md:mt-36 md:mb-32">
+            <NextProject current={project} />
+          </div>
+        </article>
+      ) : (
+        <div class="container-x">
+          <a href="/#work" class="mt-12 inline-flex text-[14px] text-muted hover:text-fg">← All work</a>
+          <p class="mt-16 text-[13px] text-muted">{client} · {year}</p>
+          <h1 class="mt-4 max-w-[18ch] text-[clamp(2.5rem,6vw,5rem)] leading-[0.98] font-medium tracking-[-0.045em]">
+            {title}
+          </h1>
+          <div class="mt-10 max-w-[60ch] pb-32 text-[17px] leading-[1.7] text-muted">
+            <Content />
+          </div>
+        </div>
+      )
+    }
   </main>
   <Footer />
 </BaseLayout>

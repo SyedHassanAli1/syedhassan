@@ -1,0 +1,19 @@
+---
+/** One real user quote or store review. */
+interface Props {
+  quote: string;
+  name: string;
+  role?: string;
+}
+
+const { quote, name, role } = Astro.props;
+---
+
+<figure class="case-block max-w-[760px] border-l-2 border-accent-ink pl-6 md:pl-8" data-reveal>
+  <blockquote class="text-[clamp(1.25rem,2vw,1.625rem)] leading-[1.4] tracking-[-0.015em] text-pretty text-fg">
+    <p>“{quote}”</p>
+  </blockquote>
+  <figcaption class="mt-4 text-[14px] text-muted">
+    <span class="text-fg">{name}</span>{role && <span> · {role}</span>}
+  </figcaption>
+</figure>

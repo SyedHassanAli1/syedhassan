@@ -10,7 +10,7 @@ interface Props {
 }
 
 const { project, index, revealDelay = 0 } = Astro.props;
-const { title, client, summary, year, disciplines, cover, coverAlt, layout, concept, metrics } =
+const { title, client, summary, year, disciplines, cover, coverAlt, cardLayout: layout, concept, metrics } =
   project.data;
 
 const href = `/work/${project.id}`;

@@ -1,0 +1,170 @@
+---
+/**
+ * Live, working version of the AI suggestion card (sample case study).
+ * Approve / Edit / Reject with a reason; every outcome is announced to screen readers.
+ */
+import Icon from '../Icon.astro';
+
+interface Props {
+  caption: string;
+}
+
+const { caption } = Astro.props;
+const reasons = ['Wrong address', 'Customer confirmed original', 'Other'];
+---
+
+<figure class="case-block max-w-[720px]" data-reveal>
+  <p class="mb-3 flex items-center gap-2 font-mono text-[11px] tracking-[0.08em] text-muted uppercase">
+    <span class="status-dot" aria-hidden="true"></span>
+    Live component · try it
+  </p>
+
+  <div class="rounded-[18px] border border-line bg-raised p-5 md:p-7" data-demo data-state="idle">
+    <div class="flex flex-wrap items-start justify-between gap-3">
+      <div>
+        <p class="font-mono text-[12px] text-muted">NW-48213</p>
+        <p class="mt-1 text-[20px] font-medium tracking-[-0.02em] text-fg">Address mismatch</p>
+      </div>
+      <span class="inline-flex items-center gap-2 rounded-full border border-line px-3 py-1 text-[12px] text-fg">
+        <span class="size-1.5 rounded-full bg-accent-ink" aria-hidden="true"></span>
+        High confidence
+      </span>
+    </div>
+
+    <div class="mt-5 rounded-[12px] bg-ink p-4 md:p-5">
+      <p class="font-mono text-[11px] tracking-[0.08em] text-accent-ink uppercase">AI suggestion</p>
+      <p class="mt-2 text-[16px] font-medium text-fg">
+        Change the address to <span data-demo-value>Al Quoz Industrial 3</span>
+      </p>
+      <p class="mt-1 text-[14px] leading-[1.55] text-muted">
+        The 09:41 carrier scan and the customer’s last two deliveries both point there.
+      </p>
+      <ul class="mt-3 flex flex-wrap gap-2" aria-label="Evidence">
+        {
+          ['Carrier scan', 'Delivery history', 'Address registry'].map((item) => (
+            <li class="rounded-full border border-line px-2.5 py-0.5 font-mono text-[11px] text-muted">{item}</li>
+          ))
+        }
+      </ul>
+    </div>
+
+    <!-- Actions -->
+    <div class="mt-5 flex flex-wrap gap-2" data-demo-actions>
+      <button type="button" class="btn-primary h-10 cursor-pointer px-4 text-[14px]" data-demo-action="approve">
+        Approve
+      </button>
+      <button type="button" class="btn-outline cursor-pointer" data-demo-action="edit">Edit</button>
+      <button type="button" class="btn-outline cursor-pointer" data-demo-action="reject">Reject</button>
+    </div>
+
+    <!-- Edit panel -->
+    <form class="mt-5 hidden flex-wrap items-end gap-2" data-demo-panel="edit">
+      <label class="flex min-w-[14rem] flex-1 flex-col gap-1.5 text-[13px] text-muted">
+        Corrected address
+        <input
+          type="text"
+          value="Al Quoz Industrial 3"
+          class="h-10 rounded-[10px] border border-line bg-ink px-3 text-[15px] text-fg"
+          data-demo-input
+        />
+      </label>
+      <button type="submit" class="btn-primary h-10 cursor-pointer px-4 text-[14px]">Save &amp; approve</button>
+    </form>
+
+    <!-- Reject panel -->
+    <div class="mt-5 hidden" data-demo-panel="reject">
+      <p class="text-[13px] text-muted" id="demo-reason-label">Why are you rejecting it?</p>
+      <div class="mt-2 flex flex-wrap gap-2" role="group" aria-labelledby="demo-reason-label">
+        {
+          reasons.map((reason) => (
+            <button type="button" class="btn-outline cursor-pointer" data-demo-reason={reason}>
+              {reason}
+            </button>
+          ))
+        }
+      </div>
+    </div>
+
+    <!-- Result -->
+    <div class="mt-5 hidden items-center justify-between gap-4 border-t border-line pt-4" data-demo-result>
+      <p class="flex items-center gap-2 text-[14px] text-fg">
+        <Icon name="check" size={14} class="shrink-0 text-accent-ink" />
+        <span data-demo-message></span>
+      </p>
+      <button type="button" class="link-line shrink-0 cursor-pointer text-[13px] text-muted hover:text-fg" data-demo-reset>
+        Reset demo
+      </button>
+    </div>
+
+    <p class="sr-only" aria-live="polite" data-demo-status></p>
+  </div>
+
+  <figcaption class="case-caption">{caption}</figcaption>
+</figure>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-demo]').forEach((demo) => {
+    const $ = <T extends HTMLElement>(selector: string) => demo.querySelector<T>(selector)!;
+    const actions = $('[data-demo-actions]');
+    const editPanel = $<HTMLFormElement>('[data-demo-panel="edit"]');
+    const rejectPanel = $('[data-demo-panel="reject"]');
+    const result = $('[data-demo-result]');
+    const message = $('[data-demo-message]');
+    const status = $('[data-demo-status]');
+    const input = $<HTMLInputElement>('[data-demo-input]');
+    const value = $('[data-demo-value]');
+
+    const show = (el: HTMLElement, visible: boolean) => {
+      el.classList.toggle('hidden', !visible);
+      el.classList.toggle('flex', visible && el !== rejectPanel);
+    };
+
+    const finish = (text: string) => {
+      show(actions, false);
+      show(editPanel, false);
+      show(rejectPanel, false);
+      show(result, true);
+      message.textContent = text;
+      status.textContent = text;
+      demo.dataset.state = 'done';
+      $<HTMLButtonElement>('[data-demo-reset]').focus();
+    };
+
+    demo.addEventListener('click', (event) => {
+      const target = (event.target as HTMLElement).closest<HTMLElement>('button');
+      if (!target) return;
+
+      const action = target.dataset.demoAction;
+      if (action === 'approve') finish('Approved · logged as model feedback');
+      if (action === 'edit') {
+        show(rejectPanel, false);
+        show(editPanel, true);
+        input.focus();
+        input.select();
+      }
+      if (action === 'reject') {
+        show(editPanel, false);
+        show(rejectPanel, true);
+        rejectPanel.querySelector<HTMLButtonElement>('button')?.focus();
+      }
+      if (target.dataset.demoReason) finish(`Rejected: ${target.dataset.demoReason.toLowerCase()} · logged as model feedback`);
+
+      if (target.hasAttribute('data-demo-reset')) {
+        show(result, false);
+        show(actions, true);
+        input.value = 'Al Quoz Industrial 3';
+        value.textContent = 'Al Quoz Industrial 3';
+        status.textContent = 'Demo reset';
+        demo.dataset.state = 'idle';
+        actions.querySelector<HTMLButtonElement>('button')?.focus();
+      }
+    });
+
+    editPanel.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const corrected = input.value.trim() || 'Al Quoz Industrial 3';
+      value.textContent = corrected;
+      finish(`Edited to “${corrected}” and approved · logged as model feedback`);
+    });
+  });
+</script>

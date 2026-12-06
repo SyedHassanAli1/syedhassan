@@ -1,0 +1,54 @@
+---
+/**
+ * Design → code pipeline: steps joined by connectors that draw in sequence
+ * once revealed. Horizontal from 1024px by default; `vertical` keeps it a
+ * top-to-bottom chain at every width (for narrower columns, e.g. case studies).
+ */
+export interface PipelineStep {
+  label: string;
+  tool: string;
+}
+
+interface Props {
+  steps: readonly PipelineStep[];
+  label?: string;
+  vertical?: boolean;
+  /** Shown under the pipeline in case studies, where every visual needs a caption */
+  caption?: string;
+}
+
+const { steps, label = 'Design to code pipeline', vertical = false, caption } = Astro.props;
+const lastStep = steps.length - 1;
+---
+
+<div class:list={['pipeline', vertical && 'pipeline--vertical']} data-reveal>
+  <ol
+    class:list={['grid max-w-md gap-y-8', !vertical && 'lg:max-w-none lg:grid-cols-5 lg:gap-x-12']}
+    aria-label={label}
+  >
+    {
+      steps.map((step, i) => (
+        <li class="relative">
+          <div class="relative z-10 rounded-[14px] border border-line bg-raised px-5 py-4">
+            <p class="flex items-center justify-between gap-3 text-[15px] font-medium tracking-[-0.01em] text-fg">
+              {step.label}
+              {i === lastStep && <span class="pipeline__dot status-dot" aria-hidden="true" />}
+            </p>
+            <p class="mt-1 font-mono text-[12px] text-muted">{step.tool}</p>
+          </div>
+          {i < lastStep && (
+            <span
+              class:list={[
+                'pipeline__connector absolute top-full left-6 h-8 w-px bg-muted',
+                !vertical && 'lg:top-1/2 lg:left-full lg:h-px lg:w-12',
+              ]}
+              style={`--seg: ${i}`}
+              aria-hidden="true"
+            />
+          )}
+        </li>
+      ))
+    }
+  </ol>
+  {caption && <p class="case-caption">{caption}</p>}
+</div>

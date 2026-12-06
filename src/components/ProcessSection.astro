@@ -1,8 +1,8 @@
 ---
+import Pipeline from './Pipeline.astro';
 import { workProcess } from '../config/process';
 
 const { intro, phases, pipelineLabel, pipelineIntro, pipeline } = workProcess;
-const lastStep = pipeline.length - 1;
 ---
 
 <section
@@ -64,31 +64,8 @@ const lastStep = pipeline.length - 1;
         <p class="text-[15px] text-muted">{pipelineIntro}</p>
       </div>
 
-      <div class="pipeline mt-8" data-reveal>
-        <ol class="grid max-w-md gap-y-8 lg:max-w-none lg:grid-cols-5 lg:gap-x-12" aria-label="Design to code pipeline">
-          {
-            pipeline.map((step, i) => (
-              <li class="relative">
-                <div class="relative z-10 rounded-[14px] border border-line bg-raised px-5 py-4">
-                  <p class="flex items-center justify-between gap-3 text-[15px] font-medium tracking-[-0.01em] text-fg">
-                    {step.label}
-                    {i === lastStep && (
-                      <span class="pipeline__dot status-dot" aria-hidden="true" />
-                    )}
-                  </p>
-                  <p class="mt-1 font-mono text-[12px] text-muted">{step.tool}</p>
-                </div>
-                {i < lastStep && (
-                  <span
-                    class="pipeline__connector absolute top-full left-6 h-8 w-px bg-muted lg:top-1/2 lg:left-full lg:h-px lg:w-12"
-                    style={`--seg: ${i}`}
-                    aria-hidden="true"
-                  />
-                )}
-              </li>
-            ))
-          }
-        </ol>
+      <div class="mt-8">
+        <Pipeline steps={pipeline} />
       </div>
     </div>
   </div>

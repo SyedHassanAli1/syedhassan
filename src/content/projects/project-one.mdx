@@ -1,0 +1,219 @@
+---
+# SAMPLE: a fictional project that shows the case-study layout. Replace with a real one.
+title: Operations platform redesign
+client: Northwind
+summary: Sample case study. A 12-year-old dispatch tool rebuilt around AI-assisted exception triage, cutting handling time by 38%.
+role: Lead Product Designer
+year: '2025'
+disciplines: [Product design, AI interfaces, Front-end]
+cover: ../../assets/projects/placeholder-01.svg
+coverAlt: Placeholder dashboard interface
+cardLayout: feature
+concept: true
+metrics:
+  - value: '38%'
+    label: Faster exception handling
+  - value: '2.4×'
+    label: Exceptions resolved per operator-hour
+  - value: '12k'
+    label: Shipments a day in scope
+  - value: '−60%'
+    label: Manual re-entry (projected)
+order: 1
+
+caseStudy:
+  sample: true
+  headline: Cut exception handling time by 38% across 12,000 shipments a day
+  overview: >-
+    Northwind’s operators resolved shipment exceptions by hand in a 12-year-old desktop tool, and the
+    backlog passed 400 open cases every morning. I led the redesign into a web platform built around
+    AI-assisted triage: the model suggests a fix with a plain-language confidence level, and the operator
+    stays in control. In the first quarter after launch, handling time fell 38% and resolved exceptions
+    per operator-hour rose 2.4×.
+  role: Lead Product Designer · front-end build
+  team: 1 PM, 4 engineers, 1 data scientist, 6 operators as design partners
+  timeline: 7 months · 2025
+  platform: Web · desktop-first
+  access: Internal tool · not publicly available
+  hero: ../../assets/case/northwind/hero.svg
+  heroAlt: The new triage view, with the exception queue on the left and an AI suggestion with its evidence on the right
+  heroCaption: The new triage view. The queue is sorted by impact, and every AI suggestion arrives with its evidence and three clear actions.
+  metrics:
+    - value: '38%'
+      label: Faster exception handling
+      status: measured
+    - value: '2.4×'
+      label: Exceptions resolved per operator-hour
+      status: measured
+    - value: '12k'
+      label: Shipments a day in scope
+      status: measured
+    - value: '−60%'
+      label: Manual re-entry of shipment data
+      status: projected
+---
+
+import before from '../../assets/case/northwind/before.svg';
+import after from '../../assets/case/northwind/after.svg';
+import flow from '../../assets/case/northwind/flow.svg';
+import suggestion from '../../assets/case/northwind/suggestion.svg';
+import bulk from '../../assets/case/northwind/bulk.svg';
+import designSystem from '../../assets/case/northwind/design-system.svg';
+
+## Problem & context
+
+Every shipment exception (a wrong address, a customs hold, a delay at the hub) landed in a shared grid inside Northwind’s 12-year-old desktop dispatch tool. Operators started each shift facing **400+ open cases**, with no sense of which ones mattered.
+
+- **For operators:** each exception meant checking three or four systems, copying details into email, and re-typing the fix back into the tool. About eight minutes per case.
+- **For the business:** slow resolution meant missed delivery windows, SLA penalties from key retail customers, and overtime that grew with volume. The operation could not scale past 12,000 shipments a day without hiring.
+
+## My role, team & constraints
+
+I led product design end to end and built the front-end of the triage view myself. I owned the research plan, the interaction model for AI suggestions, the design system and the shipped UI components. The PM owned scope and rollout; the data scientist owned the model; four engineers owned the services and integrations.
+
+<Constraints
+  items={[
+    { title: 'A legacy backend', text: 'For the first three months the old system exposed read-only APIs, so early releases had to work without writing back.' },
+    { title: 'A model that was right ~82% of the time', text: 'Good enough to help, not good enough to act alone. This shaped every decision about automation.' },
+    { title: 'No training time', text: 'Operators work in shifts with no slack, so the new tool had to be learnable within a single shift.' },
+    { title: 'Bilingual data', text: 'Addresses and notes arrive in Arabic and English, often mixed in one record.' },
+  ]}
+/>
+
+## Research & insight
+
+I shadowed **14 operator shifts** and analysed **six weeks of exception logs (~9,800 cases)**. Four findings shaped the product:
+
+<Insights
+  items={[
+    { insight: 'About 70% of exceptions fell into five repeating patterns.', consequence: 'Those five patterns became the first AI suggestion types, so the model started where it could help most.' },
+    { insight: 'Operators spent ~6 of every 8 minutes gathering evidence, not deciding.', consequence: 'I put the evidence next to the decision, so nobody has to leave the screen to check a scan or a history.' },
+    { insight: 'Numeric confidence scores were distrusted (“87% of what?”).', consequence: 'Confidence became three plain levels, High, Medium and Low, each shown with the signals behind it.' },
+    { insight: 'The queue was worked oldest-first, regardless of impact.', consequence: 'The new queue sorts by SLA risk and customer priority, so the costliest exceptions surface first.' },
+  ]}
+/>
+
+## Key decisions & trade-offs
+
+<Decision
+  n={1}
+  title="Open on the queue, not a dashboard"
+  problem="Operators needed to start working immediately; managers wanted visibility into the backlog."
+  decision="The product opens on a prioritised exception queue. Backlog metrics moved to a separate manager view."
+  rationale="The queue answers the operator’s first question (what do I fix now?) without a click. Managers check metrics a few times a day; operators act hundreds of times."
+  wrongTurn="My first concept opened on a KPI dashboard. In testing, five of six operators skipped straight past it to find their queue. It answered a manager’s question, not theirs, so I cut it from the main flow."
+/>
+
+<Decision
+  n={2}
+  title="The AI suggests; the operator decides"
+  problem="The model could resolve many exceptions, but it was wrong about one time in five."
+  decision="Every suggestion needs a human decision: approve, edit or reject. High-confidence suggestions can be approved in bulk, with a spot check."
+  rationale="A wrong address change costs far more than a slow one. Keeping people in the loop also gives the model a stream of corrections to learn from."
+  alternative="Fully automatic resolution for high-confidence cases. I rejected it because at 82% accuracy roughly one automated fix in five would be wrong, with nobody positioned to catch it."
+/>
+
+<Decision
+  n={3}
+  title="Confidence in words, with evidence"
+  problem="Operators ignored or second-guessed percentage scores."
+  decision="Three confidence levels in plain language, each with the two or three signals that produced it (carrier scan, delivery history, address registry)."
+  rationale="People calibrate trust against evidence, not decimals. Clear levels also gave us a simple rule: only High can be bulk-approved."
+/>
+
+## The solution
+
+<BeforeAfter
+  before={before}
+  beforeAlt="The legacy dispatch tool: a dense grey grid of exceptions with ten columns and no prioritisation"
+  after={after}
+  afterAlt="The new queue: exceptions as clear rows with a plain-language confidence badge on each"
+  caption="From a ten-column grid worked oldest-first to a queue sorted by impact, where confidence is visible before you open a case."
+/>
+
+{/* VISUAL BRIEF: real before/after screenshots of the same screen. Crop to the same area and scale so the comparison is fair. */}
+
+### Core flow
+
+<Figure
+  src={flow}
+  alt="Flow diagram: exceptions go through AI triage; high-confidence ones can be approved in one step, others go to operator review, and every outcome is logged back to the model"
+  caption="Only high-confidence suggestions skip review. Everything else gets its evidence and a human decision, and every outcome feeds the model."
+/>
+
+{/* VISUAL BRIEF: one core user/task flow for the main job. Show the decision point that made the product safe. */}
+
+### Reviewing a suggestion
+
+<Figure
+  src={suggestion}
+  alt="The suggestion card: the proposed fix, why the model suggests it, its three evidence signals, and Approve, Edit and Reject actions"
+  caption="Evidence sits next to the decision, so the six minutes operators used to spend gathering it are gone."
+/>
+
+### Bulk approval
+
+<Figure
+  src={bulk}
+  alt="Bulk approval screen listing 38 high-confidence suggestions with checkboxes and an Approve 37 button"
+  caption="Bulk approval is limited to High confidence and asks for a 1-in-10 spot check, so speed never bypasses judgement."
+/>
+
+## How I built it
+
+I designed in Figma with variables, turned them into code tokens, and built the triage view’s components in React and TypeScript myself, so what shipped matched what was designed down to the interaction states.
+
+<Pipeline
+  vertical
+  label="How the triage view went from design to production"
+  steps={[
+    { label: 'Design', tool: 'Figma variables' },
+    { label: 'Tokens', tool: 'JSON → CSS' },
+    { label: 'Components', tool: 'React' },
+    { label: 'Code', tool: 'TypeScript' },
+    { label: 'Shipped', tool: 'Internal release' },
+  ]}
+  caption="One source of truth from Figma to production: the shipped UI uses the same tokens the designs were built with."
+/>
+
+<Figure
+  src={designSystem}
+  alt="Design system strip: colour tokens, type scale, confidence badges, buttons, a queue row and the suggestion card"
+  caption="One small system, built for the triage job: confidence badges, three actions and the queue row cover over 90% of the screens."
+/>
+
+{/* VISUAL BRIEF: design-system strip from the shipped product: tokens, type, key components and their states. */}
+
+Here is a working version of the suggestion card, built with the same tokens as this site. Approve it, edit the address, or reject it with a reason.
+
+<SuggestionDemo caption="A live component, not a screenshot. Every path ends in a logged decision, which is what keeps the model improving." />
+
+Accessibility was measured, not assumed:
+
+- **Contrast:** every text style passes WCAG AA; the lowest ratio in the product is 5.1:1.
+- **Keyboard:** the full triage flow works without a mouse (J/K to move through the queue, A/E/R to act).
+- **Not colour alone:** confidence is always a word and a dot, never just a colour.
+
+## Outcomes
+
+<Outcomes
+  items={[
+    { value: '38%', label: 'Faster exception handling (8.1 → 5.0 min)', status: 'measured' },
+    { value: '2.4×', label: 'Exceptions resolved per operator-hour', status: 'measured' },
+    { value: '91%', label: 'High-confidence suggestions approved unchanged', status: 'measured' },
+    { value: '−60%', label: 'Manual re-entry of shipment data', status: 'projected' },
+  ]}
+  note="Measured in the first quarter after launch against the six-week baseline. The projected figure is an estimate from the pilot, pending full write-back to the legacy system."
+/>
+
+<Quote
+  quote="I used to spend my first two hours just finding out what was wrong. Now the queue tells me, and I decide."
+  name="Operations lead"
+  role="Northwind (sample quote)"
+/>
+
+## Reflection & what’s next
+
+- **What worked:** designing the human decision first and the automation second. It made a model that was right 82% of the time genuinely useful.
+- **What I’d change:** bring the data scientist into research from day one. We discovered the five patterns late, and the first model iteration targeted the wrong ones.
+- **What’s next:** extending suggestions to customs holds, and a weekly accuracy review so operators can see the model improving from their corrections.

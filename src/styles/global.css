@@ -408,7 +408,7 @@
 }
 
 @media (min-width: 1024px) {
-  .js .pipeline__connector {
+  .js .pipeline:not(.pipeline--vertical) .pipeline__connector {
     transform: scaleX(0);
     transform-origin: left;
   }
@@ -509,6 +509,141 @@
   .marquee__item::after {
     display: none;
   }
+}
+
+/* ------------------------------------------------------------------
+   Case studies
+   Body text sits in a 680px reading measure; blocks (figures, decisions,
+   outcomes) use the full content column. Sections are numbered 01–08.
+------------------------------------------------------------------- */
+.case-prose {
+  counter-reset: case-section;
+  color: color-mix(in oklab, var(--color-fg) 84%, var(--color-ink));
+}
+.case-prose > p,
+.case-prose > ul,
+.case-prose > ol,
+.case-prose > h3 {
+  max-width: 680px;
+}
+.case-prose > p {
+  margin-top: 1.25rem;
+  font-size: 1.0625rem;
+  line-height: 1.7;
+  text-wrap: pretty;
+}
+.case-prose > h2 {
+  counter-increment: case-section;
+  margin-top: 7rem;
+  padding-top: 2rem;
+  border-top: 1px solid var(--color-line);
+  font-size: clamp(1.75rem, 3vw, 2.5rem);
+  line-height: 1.05;
+  font-weight: 500;
+  letter-spacing: -0.04em;
+  color: var(--color-fg);
+  /* Anchor offset comes from html { scroll-padding-top }: no extra margin here */
+}
+.case-prose > h2:first-child {
+  margin-top: 0;
+}
+.case-prose > h2::before {
+  content: counter(case-section, decimal-leading-zero);
+  display: block;
+  margin-bottom: 1rem;
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  font-weight: 400;
+  letter-spacing: 0;
+  color: var(--color-muted);
+}
+.case-prose > h3 {
+  margin-top: 4rem;
+  font-size: 1.25rem;
+  line-height: 1.25;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  color: var(--color-fg);
+}
+.case-prose > ul,
+.case-prose > ol {
+  margin-top: 1.25rem;
+  font-size: 1.0625rem;
+  line-height: 1.65;
+}
+.case-prose > ul > li,
+.case-prose > ol > li {
+  position: relative;
+  padding-left: 1.5rem;
+}
+.case-prose > ul > li + li,
+.case-prose > ol > li + li {
+  margin-top: 0.5rem;
+}
+.case-prose > ul > li::before {
+  content: '–';
+  position: absolute;
+  left: 0;
+  color: var(--color-muted);
+}
+.case-prose > ol {
+  counter-reset: case-list;
+}
+.case-prose > ol > li::before {
+  counter-increment: case-list;
+  content: counter(case-list) '.';
+  position: absolute;
+  left: 0;
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  line-height: 2.1;
+  color: var(--color-muted);
+}
+.case-prose > h2 + h3 {
+  margin-top: 2.5rem;
+}
+.case-prose strong {
+  font-weight: 500;
+  color: var(--color-fg);
+}
+.case-prose a {
+  color: var(--color-fg);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: var(--color-line-strong);
+}
+.case-prose > .case-block,
+.case-prose > * + .case-block {
+  margin-top: 2.5rem;
+}
+.case-prose > .case-block + .case-block {
+  margin-top: 1.25rem;
+}
+.case-prose > .case-block + p,
+.case-prose > .case-block + ul,
+.case-prose > .case-block + h3 {
+  margin-top: 2.5rem;
+}
+.case-prose > .pipeline {
+  margin-top: 2.5rem;
+}
+.case-caption {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 1rem;
+  max-width: 680px;
+  font-size: 0.875rem;
+  line-height: 1.55;
+  color: var(--color-muted);
+  text-wrap: pretty;
+}
+.case-caption::before {
+  content: '↳';
+  color: var(--color-subtle);
+}
+.toc-link[aria-current='location'] {
+  border-left-color: var(--color-accent-ink);
+  color: var(--color-fg);
 }
 
 @media (prefers-reduced-motion: reduce) {

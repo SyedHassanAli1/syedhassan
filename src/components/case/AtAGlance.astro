@@ -1,0 +1,35 @@
+---
+/** Scan layer: the three-sentence overview and 3–4 impact metrics. */
+interface Props {
+  overview: string;
+  metrics: readonly { value: string; label: string; status: 'measured' | 'projected' }[];
+}
+
+const { overview, metrics } = Astro.props;
+---
+
+<section aria-labelledby="glance-title" class="grid gap-10 lg:grid-cols-12 lg:gap-8">
+  <div class="lg:col-span-5" data-reveal>
+    <h2 id="glance-title" class="font-mono text-[11px] tracking-[0.08em] text-muted uppercase">At a glance</h2>
+    <p class="mt-5 max-w-[48ch] text-[clamp(1.0625rem,1.4vw,1.1875rem)] leading-[1.6] text-pretty text-fg">
+      {overview}
+    </p>
+  </div>
+  <dl class="grid grid-cols-2 gap-x-6 gap-y-8 lg:col-span-6 lg:col-start-7" data-reveal style="--reveal-delay: 100ms">
+    {
+      metrics.map((metric) => (
+        <div class="flex flex-col-reverse justify-end gap-2 border-t border-line pt-5">
+          <dt class="text-[14px] leading-snug text-muted">
+            {metric.label}
+            {metric.status === 'projected' && (
+              <span class="mt-1.5 block font-mono text-[11px] tracking-[0.06em] uppercase">Projected</span>
+            )}
+          </dt>
+          <dd class="text-[clamp(2rem,3.6vw,3.25rem)] leading-none font-medium tracking-[-0.045em] text-fg tabular-nums">
+            {metric.value}
+          </dd>
+        </div>
+      ))
+    }
+  </dl>
+</section>

@@ -1,0 +1,19 @@
+---
+/** Constraint cards: the real limits the work had to respect. */
+interface Props {
+  items: readonly { title: string; text: string }[];
+}
+
+const { items } = Astro.props;
+---
+
+<ul class="case-block grid gap-4 sm:grid-cols-2" aria-label="Constraints">
+  {
+    items.map((item) => (
+      <li class="rounded-[14px] border border-line bg-raised p-5 md:p-6" data-reveal>
+        <p class="text-[16px] font-medium tracking-[-0.01em] text-fg">{item.title}</p>
+        <p class="mt-2 text-[15px] leading-[1.6] text-pretty text-muted">{item.text}</p>
+      </li>
+    ))
+  }
+</ul>

@@ -11,7 +11,7 @@ const projects = (await getCollection('projects', ({ data }) => !data.draft)).so
 // Second card of a side-by-side pair arrives a beat later
 let halfRun = 0;
 const delays = projects.map(({ data }) => {
-  if (data.layout !== 'half') {
+  if (data.cardLayout !== 'half') {
     halfRun = 0;
     return 0;
   }

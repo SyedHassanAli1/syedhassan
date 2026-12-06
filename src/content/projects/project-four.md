@@ -8,7 +8,7 @@ year: '2024'
 disciplines: [Design system, Front-end]
 cover: ../../assets/projects/placeholder-04.svg
 coverAlt: Placeholder component library overview
-layout: wide
+cardLayout: wide
 order: 4
 ---
 

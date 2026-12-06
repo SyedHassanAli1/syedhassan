@@ -1,0 +1,71 @@
+---
+/**
+ * "On this page" contents for a case study (desktop). Built from the MDX
+ * h2 headings; highlights the section currently being read.
+ */
+interface Props {
+  headings: readonly { depth: number; slug: string; text: string }[];
+}
+
+const sections = Astro.props.headings.filter((heading) => heading.depth === 2);
+---
+
+<nav aria-label="On this page" class="hidden lg:block">
+  <div class="sticky top-28">
+    <p class="font-mono text-[11px] tracking-[0.08em] text-muted uppercase">On this page</p>
+    <ol class="mt-5 space-y-1 border-l border-line">
+      {
+        sections.map((section, i) => (
+          <li>
+            <a
+              href={`#${section.slug}`}
+              class="toc-link -ml-px flex gap-3 border-l border-transparent py-1.5 pl-4 text-[13px] leading-[1.4] text-muted transition-colors hover:text-fg"
+              data-toc-link={section.slug}
+            >
+              <span class="font-mono text-[11px] text-subtle">{String(i + 1).padStart(2, '0')}</span>
+              <span>{section.text}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</nav>
+
+<script>
+  const links = new Map(
+    [...document.querySelectorAll<HTMLAnchorElement>('[data-toc-link]')].map((link) => [link.dataset.tocLink!, link]),
+  );
+  const headings = [...links.keys()]
+    .map((id) => document.getElementById(id))
+    .filter((el): el is HTMLElement => el !== null);
+
+  if (headings.length) {
+    // Current section = the last heading that has scrolled past the top band
+    // (just below the fixed header, where anchor links land).
+    const TOP_BAND = 140;
+    let frame = 0;
+
+    const update = () => {
+      frame = 0;
+      let current = headings[0];
+      for (const heading of headings) {
+        if (heading.getBoundingClientRect().top <= TOP_BAND) current = heading;
+        else break;
+      }
+      links.forEach((link, id) => {
+        if (id === current.id) link.setAttribute('aria-current', 'location');
+        else link.removeAttribute('aria-current');
+      });
+    };
+
+    window.addEventListener(
+      'scroll',
+      () => {
+        if (!frame) frame = requestAnimationFrame(update);
+      },
+      { passive: true },
+    );
+    update();
+  }
+</script>

@@ -1,0 +1,55 @@
+---
+/**
+ * A key decision as problem → decision → rationale.
+ * Add `alternative` for a rejected option, or `wrongTurn` for a direction
+ * that didn't work; each adds its own labelled row and a tag.
+ */
+interface Props {
+  n: number;
+  title: string;
+  problem: string;
+  decision: string;
+  rationale: string;
+  alternative?: string;
+  wrongTurn?: string;
+}
+
+const { n, title, problem, decision, rationale, alternative, wrongTurn } = Astro.props;
+
+const rows = [
+  { label: 'Problem', text: problem },
+  { label: 'Decision', text: decision },
+  { label: 'Rationale', text: rationale },
+  ...(alternative ? [{ label: 'Rejected alternative', text: alternative }] : []),
+  ...(wrongTurn ? [{ label: 'Wrong turn', text: wrongTurn }] : []),
+];
+const tags = [...(alternative ? ['Rejected alternative'] : []), ...(wrongTurn ? ['Wrong turn'] : [])];
+---
+
+<article class="case-block rounded-[18px] border border-line bg-raised p-6 md:p-8" data-reveal>
+  <div class="flex flex-wrap items-center gap-3">
+    <p class="font-mono text-[11px] tracking-[0.08em] text-muted uppercase">
+      Decision {String(n).padStart(2, '0')}
+    </p>
+    {
+      tags.map((tag) => (
+        <span class="rounded-full border border-accent-ink px-2.5 py-0.5 font-mono text-[11px] text-accent-ink">
+          {tag}
+        </span>
+      ))
+    }
+  </div>
+  <h3 class="mt-4 text-[clamp(1.25rem,1.8vw,1.5rem)] leading-[1.2] font-medium tracking-[-0.025em] text-pretty text-fg">
+    {title}
+  </h3>
+  <dl class="mt-6 divide-y divide-line border-t border-line">
+    {
+      rows.map((row) => (
+        <div class="grid gap-1 py-4 md:grid-cols-[11rem_1fr] md:gap-6">
+          <dt class="font-mono text-[11px] tracking-[0.06em] text-muted uppercase md:pt-[3px]">{row.label}</dt>
+          <dd class="text-[15px] leading-[1.6] text-pretty text-fg sm:text-[16px]">{row.text}</dd>
+        </div>
+      ))
+    }
+  </dl>
+</article>

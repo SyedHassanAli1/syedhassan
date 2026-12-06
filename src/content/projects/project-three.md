@@ -8,7 +8,7 @@ year: '2024'
 disciplines: [AI interfaces, Front-end]
 cover: ../../assets/projects/placeholder-03.svg
 coverAlt: Placeholder AI document workspace
-layout: half
+cardLayout: half
 concept: true
 order: 3
 ---

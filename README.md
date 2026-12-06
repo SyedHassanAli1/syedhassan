@@ -85,7 +85,7 @@ year: '2025'
 disciplines: [Product design, Front-end] # 1–4 tags
 cover: ../../assets/projects/your-image.png
 coverAlt: Describe what the image shows
-layout: feature # feature | half | wide
+cardLayout: feature # feature | half | wide
 concept: false # true adds a "Concept" label
 metrics: # optional, up to 4, shown on feature cards
   - value: '38%'
@@ -100,7 +100,7 @@ Case study content goes here (Markdown).
 - The filename becomes the URL: `my-project.md` → `/work/my-project`.
 - If you get the frontmatter wrong, the build stops with an error that names the problem field.
 
-**Layouts.** `feature` and `wide` span the full width; `half` cards pair up side by side.
+**Card layouts (`cardLayout`).** `feature` and `wide` span the full width; `half` cards pair up side by side.
 A good rhythm is feature → half → half → wide. Put two `half` cards next to each other.
 
 **Cover images** go in `src/assets/projects/`. PNG, JPG or WebP all work; Astro converts
@@ -112,6 +112,36 @@ them to optimised AVIF/WebP at several sizes automatically. Recommended sizes:
 | `half`           | 4:3   | 1600 × 1200 |
 
 Images are cropped from the top-left, so keep the important part of the visual there.
+
+## Writing a case study
+
+A project becomes a full case study when its file is **`.mdx`** and has a `caseStudy` block in its
+frontmatter. `src/content/projects/project-one.mdx` is a complete **sample** (a fictional project):
+copy it as your template. Its `{/* VISUAL BRIEF */}` comments describe what real visual goes in each
+slot; they never appear on the site.
+
+**Scan layer** (frontmatter `caseStudy`): `headline` (outcome first, with a number), `overview`
+(three sentences), `role`, `team`, `timeline`, `platform`, `liveUrl` *or* `access`, `hero` image with
+`heroAlt` and `heroCaption`, and 3–4 `metrics`, each marked `measured` or `projected`.
+Set `sample: true` only for demo content.
+
+**Deep layer** (the body): one `##` heading per section. They're numbered 01–08 and listed in the
+"On this page" contents automatically. Blocks you can use without importing:
+
+| Block | Use it for |
+| --- | --- |
+| `<Figure src alt caption />` | Any visual. **Caption required**: the build fails without one |
+| `<BeforeAfter before beforeAlt after afterAlt caption />` | One before/after comparison |
+| `<Insights items={[{ insight, consequence }]} />` | Research as "insight → consequence" |
+| `<Constraints items={[{ title, text }]} />` | The real limits you worked within |
+| `<Decision n title problem decision rationale alternative? wrongTurn? />` | Key decisions; `alternative` / `wrongTurn` add tagged rows |
+| `<Outcomes items={[{ value, label, status }]} note />` | Results, measured vs projected |
+| `<Quote quote name role />` | One real user quote or review |
+| `<Pipeline vertical steps caption />` | Design → code pipeline |
+
+Images for a case study go in `src/assets/case/<project>/` and are imported at the top of the
+`.mdx` file (see the sample). Note: in project files the homepage card layout field is called
+`cardLayout`, because `layout` is reserved in MDX.
 
 ## Before you deploy
 

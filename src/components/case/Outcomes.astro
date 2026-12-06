@@ -1,0 +1,35 @@
+---
+/** Outcome stats, each marked measured or projected so estimates are never passed off as results. */
+interface Props {
+  items: readonly { value: string; label: string; status: 'measured' | 'projected' }[];
+  note?: string;
+}
+
+const { items, note } = Astro.props;
+---
+
+<div class="case-block" data-reveal>
+  <dl class="grid grid-cols-2 gap-4 lg:grid-cols-4">
+    {
+      items.map((item) => (
+        <div
+          class:list={[
+            'flex flex-col-reverse justify-end gap-3 rounded-[14px] border p-5',
+            item.status === 'measured' ? 'border-line bg-raised' : 'border-dashed border-line-strong',
+          ]}
+        >
+          <dt class="text-[14px] leading-snug text-muted">
+            {item.label}
+            <span class="mt-2 block font-mono text-[11px] tracking-[0.06em] uppercase">
+              {item.status === 'measured' ? 'Measured' : 'Projected'}
+            </span>
+          </dt>
+          <dd class="text-[clamp(1.75rem,3vw,2.5rem)] leading-none font-medium tracking-[-0.04em] text-fg tabular-nums">
+            {item.value}
+          </dd>
+        </div>
+      ))
+    }
+  </dl>
+  {note && <p class="case-caption">{note}</p>}
+</div>
