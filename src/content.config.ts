@@ -21,6 +21,16 @@ const projects = defineCollection({
       cover: image(),
       coverAlt: z.string(),
       /**
+       * Optional layered card visual: 1–3 clean screens (front first) that
+       * spread apart on hover. Without it, the card shows `cover`.
+       */
+      screens: z
+        .object({
+          device: z.enum(['desktop', 'phone']),
+          images: z.array(image()).min(1).max(3),
+        })
+        .optional(),
+      /**
        * Homepage card: feature = full width with metrics · half = side by side · wide = full width, mirrored.
        * (Not called `layout`: in MDX that name is reserved for a page-template path.)
        */

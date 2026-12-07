@@ -428,6 +428,23 @@
   }
 }
 
+/* Scroll progress: the spine fills and dots light up (script in ExperienceSection) */
+.timeline-fill {
+  display: none;
+}
+.is-tracking .timeline-fill {
+  display: block;
+  position: absolute;
+  inset: 0;
+  background-color: var(--color-accent-ink);
+  transform-origin: top;
+  transform: scaleY(var(--p, 0));
+}
+.is-tracking .timeline-dot.is-lit {
+  border-color: var(--color-accent-ink);
+  background-color: var(--color-accent-ink);
+}
+
 /* ------------------------------------------------------------------
    Marquee: one track holding two identical lists, moved by -50%
 ------------------------------------------------------------------- */
@@ -646,6 +663,284 @@
   color: var(--color-fg);
 }
 
+/* ------------------------------------------------------------------
+   Hero: design-canvas backdrop
+   A faint dot grid everywhere; on desktop the dots around the cursor
+   light up and a small tag reads out the X/Y position (script in Hero).
+------------------------------------------------------------------- */
+.hero-canvas {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 22%, #000 62%, transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 22%, #000 62%, transparent 100%);
+}
+.hero-canvas__grid,
+.hero-canvas__glow {
+  position: absolute;
+  inset: 0;
+  background-size: 28px 28px;
+  background-position: center top;
+}
+.hero-canvas__grid {
+  background-image: radial-gradient(circle, var(--color-line-strong) 1px, transparent 1.4px);
+  opacity: 0.45;
+}
+.hero-canvas__glow {
+  background-image: radial-gradient(circle, var(--color-accent-ink) 1.2px, transparent 1.7px);
+  -webkit-mask-image: radial-gradient(200px circle at var(--mx, -400px) var(--my, -400px), #000, transparent 75%);
+  mask-image: radial-gradient(200px circle at var(--mx, -400px) var(--my, -400px), #000, transparent 75%);
+  opacity: 0;
+  transition: opacity 0.6s var(--ease-out-quart);
+}
+.is-pointer .hero-canvas__glow {
+  opacity: 0.9;
+}
+
+.hero-cursor-layer {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.hero-cursor {
+  position: absolute;
+  top: 0;
+  left: 0;
+  padding: 3px 7px;
+  border-radius: 5px;
+  background-color: var(--color-accent);
+  color: var(--color-on-accent);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity 0.25s var(--ease-out-quart);
+}
+.is-pointer .hero-cursor {
+  opacity: 1;
+}
+.is-pointer .hero-cursor.is-hidden {
+  opacity: 0;
+}
+
+/* ------------------------------------------------------------------
+   Hero: rotating role (letters fade in lime, then settle) and the
+   highlighter that sweeps behind "ships the code".
+------------------------------------------------------------------- */
+.hero-role__ch {
+  transition:
+    opacity 0.45s var(--ease-out-quart),
+    color 0.9s var(--ease-out-quart);
+}
+.hero-role__ch.is-pre {
+  opacity: 0;
+  color: var(--color-accent-ink);
+  transition: none;
+}
+.hero-role__ch.is-out {
+  opacity: 0;
+  transition: opacity 0.22s var(--ease-out-quart);
+}
+
+.hero-mark {
+  position: relative;
+  isolation: isolate;
+  animation: mark-text 0.5s var(--ease-out-quart) 1.45s forwards;
+}
+.hero-mark::before {
+  content: '';
+  position: absolute;
+  inset: 0.1em -0.1em 0.02em;
+  z-index: -1;
+  border-radius: 0.1em;
+  background-color: var(--color-accent);
+  transform: scaleX(0);
+  transform-origin: left center;
+  animation: mark-in 0.8s var(--ease-out-expo) 1.35s forwards;
+}
+@keyframes mark-in {
+  to {
+    transform: scaleX(1);
+  }
+}
+@keyframes mark-text {
+  to {
+    color: var(--color-on-accent);
+  }
+}
+
+/* ------------------------------------------------------------------
+   Header: from 768px up, the full-width bar becomes a floating pill
+   once the page scrolls (data-scrolled is set in Header).
+------------------------------------------------------------------- */
+@media (min-width: 768px) {
+  .site-header {
+    pointer-events: none;
+  }
+  .header-bar {
+    pointer-events: auto;
+    max-width: 100%;
+    margin-inline: auto;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    transition:
+      max-width 0.8s var(--ease-out-expo),
+      height 0.8s var(--ease-out-expo),
+      margin-top 0.8s var(--ease-out-expo),
+      padding 0.8s var(--ease-out-expo),
+      background-color 0.5s var(--ease-out-quart),
+      border-color 0.5s var(--ease-out-quart),
+      box-shadow 0.5s var(--ease-out-quart);
+  }
+  [data-scrolled='true'] .header-bar {
+    max-width: 800px;
+    height: 56px;
+    margin-top: 12px;
+    padding-inline: 22px 8px;
+    border-color: var(--color-line);
+    background-color: color-mix(in oklab, var(--color-ink) 88%, transparent);
+    -webkit-backdrop-filter: blur(16px) saturate(1.4);
+    backdrop-filter: blur(16px) saturate(1.4);
+    box-shadow: 0 12px 32px -16px rgb(0 0 0 / 0.45);
+  }
+  .header-tagline {
+    transition: opacity 0.3s var(--ease-out-quart);
+  }
+  [data-scrolled='true'] .header-tagline {
+    position: absolute;
+    visibility: hidden;
+    opacity: 0;
+  }
+}
+
+/* ------------------------------------------------------------------
+   Project cards: layered screens (CardStage). They rise in one after
+   another when the card reveals, then spread apart on hover.
+------------------------------------------------------------------- */
+.stage {
+  background-image: radial-gradient(circle, var(--color-line) 1px, transparent 1.4px);
+  background-size: 22px 22px;
+}
+.stage__layer {
+  position: absolute;
+  display: block;
+  max-width: none;
+  box-shadow:
+    0 0 0 1px rgb(0 0 0 / 0.08),
+    0 28px 56px -20px rgb(0 0 0 / 0.55);
+  transition:
+    transform 1s var(--ease-out-expo),
+    translate 1.3s var(--ease-out-expo) calc(var(--i, 0) * 90ms + 120ms),
+    opacity 1s var(--ease-out-expo) calc(var(--i, 0) * 90ms + 120ms);
+}
+:root[data-theme='light'] .stage__layer {
+  box-shadow:
+    0 0 0 1px rgb(40 32 10 / 0.08),
+    0 24px 48px -20px rgb(40 32 10 / 0.28);
+}
+.js .project-card[data-reveal] .stage__layer {
+  translate: 0 36px;
+  opacity: 0;
+}
+.js .project-card[data-reveal].is-revealed .stage__layer {
+  translate: 0 0;
+  opacity: 1;
+}
+
+/* Desktop screens: stacked toward the top-left, front one lowest */
+.stage--desktop .stage__layer {
+  width: 74%;
+  height: auto;
+  border-radius: 1.1% / 1.8%;
+}
+.stage--desktop [data-slot='0'] {
+  left: 20%;
+  top: 25%;
+  z-index: 3;
+}
+.stage--desktop [data-slot='1'] {
+  left: 11%;
+  top: 15%;
+  z-index: 2;
+}
+.stage--desktop [data-slot='2'] {
+  left: 2%;
+  top: 5%;
+  z-index: 1;
+}
+
+/* Phone screens: a fan, front one in the middle */
+.stage--phone .stage__layer {
+  top: 11%;
+  left: 50%;
+  width: auto;
+  height: 86%;
+  border-radius: 8% / 3.7%;
+  transform-origin: 50% 100%;
+}
+.stage--phone [data-slot='center'] {
+  z-index: 3;
+  transform: translateX(-50%);
+}
+.stage--phone [data-slot='left'] {
+  z-index: 2;
+  transform: translateX(-122%) scale(0.88);
+}
+.stage--phone [data-slot='right'] {
+  z-index: 1;
+  transform: translateX(22%) scale(0.88);
+}
+
+@media (hover: hover) {
+  .project-card:hover .stage--desktop [data-slot='0'] {
+    transform: translate3d(10px, 8px, 0);
+  }
+  .project-card:hover .stage--desktop [data-slot='1'] {
+    transform: translate3d(-8px, -8px, 0);
+  }
+  .project-card:hover .stage--desktop [data-slot='2'] {
+    transform: translate3d(-24px, -22px, 0);
+  }
+  .project-card:hover .stage--phone [data-slot='center'] {
+    transform: translateX(-50%) translateY(-10px);
+  }
+  .project-card:hover .stage--phone [data-slot='left'] {
+    transform: translateX(-134%) rotate(-4deg) scale(0.88);
+  }
+  .project-card:hover .stage--phone [data-slot='right'] {
+    transform: translateX(34%) rotate(4deg) scale(0.88);
+  }
+}
+
+/* ------------------------------------------------------------------
+   Primary button: a soft band of light crosses once on hover
+------------------------------------------------------------------- */
+.btn-primary {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+.btn-primary::after {
+  content: '';
+  position: absolute;
+  inset: -20% auto -20% 0;
+  z-index: -1;
+  width: 40%;
+  background: linear-gradient(100deg, transparent, rgb(255 255 255 / 0.55), transparent);
+  transform: translateX(-160%) skewX(-18deg);
+  pointer-events: none;
+}
+@media (hover: hover) {
+  .btn-primary:hover::after {
+    transform: translateX(320%) skewX(-18deg);
+    transition: transform 0.9s var(--ease-out-quart);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .js .pipeline__connector {
     transform: none;
@@ -683,5 +978,28 @@
   .btn-primary,
   .btn-outline {
     transition: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-mark {
+    animation: none;
+    color: var(--color-on-accent);
+  }
+  .hero-mark::before {
+    animation: none;
+    transform: none;
+  }
+  .header-bar,
+  .stage__layer,
+  .hero-canvas__glow {
+    transition: none;
+  }
+  .js .project-card[data-reveal] .stage__layer {
+    translate: none;
+    opacity: 1;
+  }
+  .btn-primary::after {
+    display: none;
   }
 }

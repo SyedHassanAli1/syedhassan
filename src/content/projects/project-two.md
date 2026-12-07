@@ -8,6 +8,12 @@ year: '2025'
 disciplines: [Product design, Mobile]
 cover: ../../assets/projects/placeholder-02.svg
 coverAlt: Placeholder mobile app screens
+screens:
+  device: phone
+  images:
+    - ../../assets/screens/phone-detail.svg
+    - ../../assets/screens/phone-list.svg
+    - ../../assets/screens/phone-chart.svg
 cardLayout: half
 order: 2
 ---

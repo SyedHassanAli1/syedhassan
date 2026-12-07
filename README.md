@@ -86,6 +86,11 @@ disciplines: [Product design, Front-end] # 1–4 tags
 cover: ../../assets/projects/your-image.png
 coverAlt: Describe what the image shows
 cardLayout: feature # feature | half | wide
+screens: # optional: layered screens that spread apart on hover (replaces the cover on the card)
+  device: desktop # desktop | phone
+  images: # 1–3 clean screenshots, front one first
+    - ../../assets/screens/your-screen-1.png
+    - ../../assets/screens/your-screen-2.png
 concept: false # true adds a "Concept" label
 metrics: # optional, up to 4, shown on feature cards
   - value: '38%'
@@ -102,6 +107,12 @@ Case study content goes here (Markdown).
 
 **Card layouts (`cardLayout`).** `feature` and `wide` span the full width; `half` cards pair up side by side.
 A good rhythm is feature → half → half → wide. Put two `half` cards next to each other.
+
+**Layered screens (`screens`).** Optional. Give the card 1–3 plain screenshots without
+backgrounds or device frames (desktop around 1440×900, phone around 390×844). Desktop screens
+stack toward the top-left; phone screens fan out either side of the front one. The
+placeholders in `src/assets/screens/` show the expected shapes. `cover` is still required: it's
+used when `screens` is missing.
 
 **Cover images** go in `src/assets/projects/`. PNG, JPG or WebP all work; Astro converts
 them to optimised AVIF/WebP at several sizes automatically. Recommended sizes:

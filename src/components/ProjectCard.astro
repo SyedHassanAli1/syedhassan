@@ -2,6 +2,7 @@
 import { Image } from 'astro:assets';
 import type { CollectionEntry } from 'astro:content';
 import Icon from './Icon.astro';
+import CardStage from './CardStage.astro';
 
 interface Props {
   project: CollectionEntry<'projects'>;
@@ -10,7 +11,7 @@ interface Props {
 }
 
 const { project, index, revealDelay = 0 } = Astro.props;
-const { title, client, summary, year, disciplines, cover, coverAlt, cardLayout: layout, concept, metrics } =
+const { title, client, summary, year, disciplines, cover, coverAlt, screens, cardLayout: layout, concept, metrics } =
   project.data;
 
 const href = `/work/${project.id}`;
@@ -38,15 +39,21 @@ const titleId = `project-${project.id}`;
       layout === 'feature' && 'lg:order-2',
     ]}
   >
-    <Image
-      src={cover}
-      alt={coverAlt}
-      widths={[640, 960, 1280, 1920]}
-      sizes={isFull ? '(min-width: 1024px) 60vw, 100vw' : '(min-width: 768px) 50vw, 100vw'}
-      class="absolute inset-0 h-full w-full object-cover object-left-top"
-      loading="lazy"
-      decoding="async"
-    />
+    {
+      screens ? (
+        <CardStage device={screens.device} images={screens.images} alt={coverAlt} large={isFull} />
+      ) : (
+        <Image
+          src={cover}
+          alt={coverAlt}
+          widths={[640, 960, 1280, 1920]}
+          sizes={isFull ? '(min-width: 1024px) 60vw, 100vw' : '(min-width: 768px) 50vw, 100vw'}
+          class="absolute inset-0 h-full w-full object-cover object-left-top"
+          loading="lazy"
+          decoding="async"
+        />
+      )
+    }
   </div>
 
   <!-- Text -->

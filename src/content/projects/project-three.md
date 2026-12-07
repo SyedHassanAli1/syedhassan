@@ -8,6 +8,11 @@ year: '2024'
 disciplines: [AI interfaces, Front-end]
 cover: ../../assets/projects/placeholder-03.svg
 coverAlt: Placeholder AI document workspace
+screens:
+  device: desktop
+  images:
+    - ../../assets/screens/desktop-detail.svg
+    - ../../assets/screens/desktop-table.svg
 cardLayout: half
 concept: true
 order: 3

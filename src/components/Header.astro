@@ -5,53 +5,56 @@ import { site, nav } from '../config/site';
 ---
 
 <header
-  class="fixed inset-x-0 top-0 z-50 border-b border-transparent transition-[background-color,border-color] duration-500 data-[scrolled=true]:border-line data-[scrolled=true]:bg-ink/80 data-[scrolled=true]:backdrop-blur-md"
+  class="site-header fixed inset-x-0 top-0 z-50 border-b border-transparent transition-[background-color,border-color] duration-500 max-md:data-[scrolled=true]:border-line max-md:data-[scrolled=true]:bg-ink/80 max-md:data-[scrolled=true]:backdrop-blur-md"
   data-header
   data-scrolled="false"
 >
-  <div class="container-x flex h-[72px] items-center justify-between">
-    <a href="/" class="flex items-baseline gap-3" aria-label={`${site.name}, home`}>
-      <span class="text-[15px] font-medium tracking-[-0.015em] text-fg">{site.name}</span>
-      <span class="hidden font-mono text-[11px] tracking-[0.06em] text-muted uppercase lg:inline">
-        {site.tagline}
-      </span>
-    </a>
-
-    <nav aria-label="Primary" class="hidden items-center gap-9 md:flex">
-      <ul class="flex items-center gap-7 text-[14px] text-muted">
-        {
-          nav.map((item) => (
-            <li>
-              <a href={item.href} class="link-line hover:text-fg">
-                {item.label}
-              </a>
-            </li>
-          ))
-        }
-        <li>
-          <a href={site.resume} class="link-line hover:text-fg" target="_blank" rel="noopener">
-            Résumé
-          </a>
-        </li>
-      </ul>
-      <ThemeToggle />
-      <a href={`mailto:${site.email}`} class="btn-outline group">
-        Let’s talk
-        <Icon name="arrow-up-right" size={14} class="arrow-shift arrow-shift--diag" />
+  <!-- From 768px up, the bar tightens into a floating pill once the page scrolls -->
+  <div class="container-x">
+    <div class="header-bar flex h-[72px] items-center justify-between">
+      <a href="/" class="flex items-baseline gap-3" aria-label={`${site.name}, home`}>
+        <span class="text-[15px] font-medium tracking-[-0.015em] text-fg">{site.name}</span>
+        <span class="header-tagline hidden font-mono text-[11px] tracking-[0.06em] text-muted uppercase lg:inline">
+          {site.tagline}
+        </span>
       </a>
-    </nav>
 
-    <div class="flex items-center gap-3 md:hidden">
-      <ThemeToggle />
-      <button
-        type="button"
-        class="-mr-2 inline-flex h-10 items-center px-2 text-[14px] font-medium text-fg"
-        aria-expanded="false"
-        aria-controls="mobile-menu"
-        data-menu-toggle
-      >
-        <span data-menu-label>Menu</span>
-      </button>
+      <nav aria-label="Primary" class="hidden items-center gap-9 md:flex">
+        <ul class="flex items-center gap-7 text-[14px] text-muted">
+          {
+            nav.map((item) => (
+              <li>
+                <a href={item.href} class="link-line hover:text-fg">
+                  {item.label}
+                </a>
+              </li>
+            ))
+          }
+          <li>
+            <a href={site.resume} class="link-line hover:text-fg" target="_blank" rel="noopener">
+              Résumé
+            </a>
+          </li>
+        </ul>
+        <ThemeToggle />
+        <a href={`mailto:${site.email}`} class="btn-outline group">
+          Let’s talk
+          <Icon name="arrow-up-right" size={14} class="arrow-shift arrow-shift--diag" />
+        </a>
+      </nav>
+
+      <div class="flex items-center gap-3 md:hidden">
+        <ThemeToggle />
+        <button
+          type="button"
+          class="-mr-2 inline-flex h-10 items-center px-2 text-[14px] font-medium text-fg"
+          aria-expanded="false"
+          aria-controls="mobile-menu"
+          data-menu-toggle
+        >
+          <span data-menu-label>Menu</span>
+        </button>
+      </div>
     </div>
   </div>
 </header>

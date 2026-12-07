@@ -4,8 +4,17 @@ import LocalTime from './LocalTime.astro';
 import { site, disciplines } from '../config/site';
 ---
 
-<section class="hero relative flex flex-col pt-[72px]" aria-labelledby="hero-title">
-  <div class="container-x flex flex-1 flex-col">
+<section class="hero relative flex flex-col pt-[72px]" aria-labelledby="hero-title" data-hero>
+  <!-- Design-canvas backdrop: a faint dot grid; on desktop, dots near the cursor light up -->
+  <div class="hero-canvas" aria-hidden="true">
+    <div class="hero-canvas__grid"></div>
+    <div class="hero-canvas__glow" data-hero-glow></div>
+  </div>
+  <div class="hero-cursor-layer" aria-hidden="true">
+    <span class="hero-cursor" data-hero-cursor>X 0 · Y 0</span>
+  </div>
+
+  <div class="container-x relative flex flex-1 flex-col">
     <!-- Meta row -->
     <div
       class="fade-up flex flex-wrap items-center justify-between gap-x-8 gap-y-3 pt-10 text-[13px] text-muted md:pt-14"
@@ -34,11 +43,16 @@ import { site, disciplines } from '../config/site';
       id="hero-title"
       class="text-[9.4vw] leading-[0.98] font-medium tracking-[-0.045em] text-fg sm:text-[clamp(3rem,7.6vw,7.5rem)] sm:leading-[0.94]"
     >
-      <span class="mask-line">
-        <span style="--i: 0">Senior <br class="sm:hidden" />product designer</span>
-      </span>
-      <span class="mask-line text-muted">
-        <span style="--i: 1">who ships the code<span class="text-accent-ink">.</span></span>
+      <span class="sr-only">Senior product designer, AI product designer and design engineer who ships the code.</span>
+      <span class="block" aria-hidden="true">
+        <span class="mask-line">
+          <span style="--i: 0">
+            <span class="hero-role" data-hero-role>Senior <br class="sm:hidden" />product designer</span>
+          </span>
+        </span>
+        <span class="mask-line text-muted">
+          <span style="--i: 1">who <span class="hero-mark">ships the code</span><span class="text-accent-ink">.</span></span>
+        </span>
       </span>
     </h1>
 
@@ -104,3 +118,118 @@ import { site, disciplines } from '../config/site';
   </div>
 </section>
 
+<script>
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const hero = document.querySelector<HTMLElement>('[data-hero]');
+
+  /* ---------------------------------------------------------------
+     Rotating role: plays through once, then settles on the main title.
+     "|" marks the line break used on phones.
+  ---------------------------------------------------------------- */
+  const role = document.querySelector<HTMLElement>('[data-hero-role]');
+  const ROLES = ['Senior |product designer', 'AI product |designer', 'Design |engineer'];
+  const sequence = [1, 2, 0];
+  const FIRST_HOLD = 3800; // after the headline entrance
+  const HOLD = 2600;
+
+  const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+  const whenVisible = () =>
+    new Promise<void>((resolve) => {
+      const ok = () => document.visibilityState === 'visible' && window.scrollY < window.innerHeight * 0.8;
+      if (ok()) return resolve();
+      const check = () => {
+        if (!ok()) return;
+        window.removeEventListener('scroll', check);
+        document.removeEventListener('visibilitychange', check);
+        resolve();
+      };
+      window.addEventListener('scroll', check, { passive: true });
+      document.addEventListener('visibilitychange', check);
+    });
+
+  const render = (text: string) => {
+    if (!role) return [] as HTMLElement[];
+    role.textContent = '';
+    const chars: HTMLElement[] = [];
+    text.split('|').forEach((part, p) => {
+      if (p > 0) {
+        const br = document.createElement('br');
+        br.className = 'sm:hidden';
+        role.append(br);
+      }
+      for (const ch of part) {
+        const span = document.createElement('span');
+        span.className = 'hero-role__ch';
+        span.textContent = ch;
+        role.append(span);
+        chars.push(span);
+      }
+    });
+    return chars;
+  };
+
+  const swap = async (text: string) => {
+    if (!role) return;
+    const current = [...role.querySelectorAll<HTMLElement>('.hero-role__ch')];
+    const out = current.length ? current : render(role.textContent!.replace(/\s+/, ' |'));
+    void role.offsetWidth; // commit the starting state before fading out
+    out.forEach((ch, i) => {
+      ch.style.transitionDelay = `${(out.length - i) * 12}ms`;
+      ch.classList.add('is-out');
+    });
+    await wait(out.length * 12 + 260);
+    const next = render(text);
+    next.forEach((ch, i) => {
+      ch.classList.add('is-pre');
+      ch.style.transitionDelay = `${i * 34}ms`;
+    });
+    requestAnimationFrame(() => requestAnimationFrame(() => next.forEach((ch) => ch.classList.remove('is-pre'))));
+    await wait(next.length * 34 + 700);
+  };
+
+  if (role && !reduceMotion.matches) {
+    (async () => {
+      await wait(FIRST_HOLD);
+      for (const index of sequence) {
+        await whenVisible();
+        await swap(ROLES[index]);
+        if (index !== 0) await wait(HOLD);
+      }
+    })();
+  }
+
+  /* ---------------------------------------------------------------
+     Cursor glow + coordinates. Desktop pointers only.
+  ---------------------------------------------------------------- */
+  const glow = document.querySelector<HTMLElement>('[data-hero-glow]');
+  const tag = document.querySelector<HTMLElement>('[data-hero-cursor]');
+  const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
+
+  if (hero && glow && tag && finePointer.matches && !reduceMotion.matches) {
+    let x = 0;
+    let y = 0;
+    let frame = 0;
+    let overControl = false;
+
+    const draw = () => {
+      frame = 0;
+      glow.style.setProperty('--mx', `${x}px`);
+      glow.style.setProperty('--my', `${y}px`);
+      // Flip the tag to the left of the cursor near the right edge
+      const flip = x > hero.clientWidth - 140;
+      tag.style.transform = `translate3d(${flip ? x - 14 - tag.offsetWidth : x + 16}px, ${y + 18}px, 0)`;
+      tag.textContent = `X ${Math.round(x)} · Y ${Math.round(y)}`;
+      tag.classList.toggle('is-hidden', overControl);
+    };
+
+    hero.addEventListener('pointermove', (event) => {
+      const rect = hero.getBoundingClientRect();
+      x = event.clientX - rect.left;
+      y = event.clientY - rect.top;
+      overControl = !!(event.target as Element).closest('a, button');
+      if (!frame) frame = requestAnimationFrame(draw);
+    });
+    hero.addEventListener('pointerenter', () => hero.classList.add('is-pointer'));
+    hero.addEventListener('pointerleave', () => hero.classList.remove('is-pointer'));
+  }
+</script>

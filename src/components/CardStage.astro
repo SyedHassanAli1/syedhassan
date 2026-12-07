@@ -1,0 +1,45 @@
+---
+/**
+ * Layered screens for a project card. Front screen first.
+ * desktop: screens stack up and to the left; phone: a fan of up to three.
+ * The spread-on-hover lives in global.css (.stage).
+ */
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+
+interface Props {
+  device: 'desktop' | 'phone';
+  images: ImageMetadata[];
+  alt: string;
+  large?: boolean;
+}
+
+const { device, images, alt, large = false } = Astro.props;
+
+// Phones: front in the middle, the others either side
+const phoneSlots = ['center', 'left', 'right'];
+const sizes =
+  device === 'phone'
+    ? '(min-width: 768px) 18vw, 40vw'
+    : large
+      ? '(min-width: 1024px) 45vw, 90vw'
+      : '(min-width: 768px) 40vw, 90vw';
+---
+
+<div class:list={['stage absolute inset-0', `stage--${device}`]} role="img" aria-label={alt}>
+  {
+    images.map((src, i) => (
+      <Image
+        src={src}
+        alt=""
+        widths={device === 'phone' ? [240, 360, 480] : [640, 960, 1280]}
+        sizes={sizes}
+        class="stage__layer"
+        data-slot={device === 'phone' ? phoneSlots[i] : String(i)}
+        style={`--i: ${i}`}
+        loading="lazy"
+        decoding="async"
+      />
+    ))
+  }
+</div>
