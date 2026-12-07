@@ -987,21 +987,21 @@
 }
 
 /* ------------------------------------------------------------------
-   Custom cursor (Cursor.astro). Only active on html.has-cursor, which
-   the script sets for mouse users without reduced motion.
+   Custom cursor (Cursor.astro). Only active on html.has-cursor (mouse,
+   no reduced motion), and only in the hero, header and project cards.
 ------------------------------------------------------------------- */
 .cursor {
   display: none;
 }
-html.has-cursor,
-html.has-cursor * {
-  cursor: none !important;
-}
-html.has-cursor :is(input, textarea, [contenteditable='true']) {
-  cursor: text !important;
-}
 html.has-cursor .cursor {
   display: block;
+}
+html.has-cursor :is([data-hero], [data-header], [data-menu], .project-card),
+html.has-cursor :is([data-hero], [data-header], [data-menu], .project-card) * {
+  cursor: none !important;
+}
+html.has-cursor :is(input, textarea, select, [contenteditable='true']) {
+  cursor: auto !important;
 }
 .cursor > * {
   position: fixed;
@@ -1013,49 +1013,38 @@ html.has-cursor .cursor {
   will-change: transform;
 }
 
-.cursor__dot {
-  width: 6px;
-  height: 6px;
-  translate: -50% -50%;
-  border-radius: 999px;
-  background-color: var(--color-accent-ink);
-  transition:
-    opacity 0.25s var(--ease-out-quart),
-    background-color 0.25s var(--ease-out-quart);
-}
-
+/* "View" circle on project cards */
 .cursor__ring {
   display: grid;
   place-items: center;
-  width: 36px;
-  height: 36px;
+  width: 88px;
+  height: 88px;
   translate: -50% -50%;
-  overflow: hidden;
-  border: 1px solid color-mix(in oklab, var(--color-fg) 35%, transparent);
   border-radius: 999px;
-  background-color: transparent;
+  background-color: var(--color-accent);
+  scale: 0.3;
   transition:
-    opacity 0.3s var(--ease-out-quart),
-    width 0.45s var(--ease-out-expo),
-    height 0.45s var(--ease-out-expo),
-    border-radius 0.45s var(--ease-out-expo),
-    border-color 0.3s var(--ease-out-quart),
-    background-color 0.3s var(--ease-out-quart),
-    scale 0.3s var(--ease-out-expo);
+    opacity 0.25s var(--ease-out-quart),
+    scale 0.45s var(--ease-out-expo);
 }
 .cursor__view {
   color: var(--color-on-accent);
   font-size: 13px;
   font-weight: 500;
   letter-spacing: -0.01em;
-  opacity: 0;
-  transition: opacity 0.2s var(--ease-out-quart);
+}
+.cursor.is-visible[data-state='view'] .cursor__ring {
+  opacity: 1;
+  scale: 1;
+}
+.cursor.is-visible.is-down[data-state='view'] .cursor__ring {
+  scale: 0.9;
 }
 
-/* Figma-style multiplayer cursor (hero only) */
+/* Figma-style multiplayer cursor (hero, header, mobile menu) */
 .cursor__fig {
   translate: -2px -1.5px; /* puts the arrow's tip on the pointer */
-  transition: opacity 0.25s var(--ease-out-quart);
+  transition: opacity 0.2s var(--ease-out-quart);
 }
 .cursor__fig svg {
   display: block;
@@ -1076,78 +1065,13 @@ html.has-cursor .cursor {
   line-height: 1.35;
   white-space: nowrap;
   box-shadow: 0 4px 12px -4px rgb(0 0 0 / 0.3);
-  transition: opacity 0.25s var(--ease-out-quart);
+  transition: opacity 0.2s var(--ease-out-quart);
 }
-
-/* Visible states */
-.cursor.is-visible .cursor__dot,
-.cursor.is-visible .cursor__ring {
-  opacity: 1;
-}
-.cursor.is-down .cursor__ring {
-  scale: 0.85;
-}
-
-.cursor[data-state='link'] .cursor__ring {
-  width: 56px;
-  height: 56px;
-  border-color: var(--color-accent-ink);
-  background-color: color-mix(in oklab, var(--color-accent) 16%, transparent);
-}
-.cursor[data-state='view'] .cursor__ring {
-  width: 88px;
-  height: 88px;
-  border-color: var(--color-accent);
-  background-color: var(--color-accent);
-}
-.cursor[data-state='view'] .cursor__view {
-  opacity: 1;
-  transition-delay: 0.1s;
-}
-.cursor__caret {
-  width: 2px;
-  height: 24px;
-  translate: -50% -50%;
-  border-radius: 2px;
-  background-color: var(--color-fg);
-  scale: 1 0.4;
-  transition:
-    opacity 0.18s var(--ease-out-quart),
-    scale 0.3s var(--ease-out-expo);
-}
-.cursor.is-visible[data-state='text'] .cursor__caret {
-  opacity: 1;
-  scale: 1;
-}
-.cursor[data-state='text'] .cursor__ring {
-  opacity: 0;
-  scale: 0.5;
-}
-.cursor:is([data-state='link'], [data-state='view'], [data-state='text']) .cursor__dot {
-  opacity: 0;
-}
-.cursor[data-state='button'] .cursor__ring {
-  opacity: 0;
-  width: 12px;
-  height: 12px;
-}
-.cursor[data-state='button'] .cursor__dot {
-  background-color: var(--color-on-accent);
-  box-shadow: 0 0 0 1.5px color-mix(in oklab, var(--color-fg) 70%, transparent);
-}
-
 .cursor.is-visible[data-state='hero'] .cursor__fig,
 .cursor.is-visible[data-state='hero'] .cursor__tag {
   opacity: 1;
 }
-.cursor[data-state='hero'] .cursor__dot,
-.cursor[data-state='hero'] .cursor__ring {
-  opacity: 0;
-}
 
-.cursor[data-state='field'] > * {
-  opacity: 0 !important;
-}
 
 @media (prefers-reduced-motion: reduce) {
   .hero-mark {
@@ -1564,8 +1488,7 @@ html.has-cursor .cursor {
   .build__pane,
   .build__pane.is-active,
   .build__fill,
-  .dd__handle,
-  .cursor__caret {
+  .dd__handle {
     transition: none;
   }
 }

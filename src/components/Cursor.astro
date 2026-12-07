@@ -1,25 +1,19 @@
 ---
 /**
- * Custom cursor (desktop pointers only; off for touch and reduced motion).
+ * Custom cursor, used in two places only (desktop mouse; off for touch and
+ * reduced motion). Everywhere else the normal system cursor is used.
  *
- * - In the hero and the header: a Figma-style multiplayer cursor, a lime arrow
- *   with a "You" tag that trails slightly behind.
- * - Everywhere else: a small dot with a ring that follows with a soft lag.
- *     links             → the ring grows and tints
- *     pill buttons      → just a small dark dot (the button's own hover does the rest)
- *     project cards     → the ring becomes a "View" circle
- *     reading text      → the ring fades and a thin text caret takes its place
- *     form fields       → the custom cursor steps aside for the native one
+ * - Hero, header and mobile menu: a Figma-style multiplayer cursor, a lime
+ *   arrow with a "You" tag that trails slightly behind.
+ * - Project cards: a lime "View" circle that follows with a soft lag.
  *
- * The page's own cursor is hidden only while this is running (html.has-cursor),
- * so if the script never runs, the normal cursor is untouched.
+ * The system cursor is hidden only inside those areas, and only while this
+ * script runs (html.has-cursor), so without it nothing changes.
  */
 ---
 
 <div class="cursor" aria-hidden="true" data-cursor>
   <span class="cursor__ring" data-cursor-ring><span class="cursor__view">View</span></span>
-  <span class="cursor__dot" data-cursor-dot></span>
-  <span class="cursor__caret" data-cursor-caret></span>
   <span class="cursor__fig" data-cursor-fig>
     <svg viewBox="0 0 20 22" width="20" height="22">
       <path
@@ -36,18 +30,13 @@
 
   const root = document.querySelector<HTMLElement>('[data-cursor]');
   const ring = document.querySelector<HTMLElement>('[data-cursor-ring]');
-  const dot = document.querySelector<HTMLElement>('[data-cursor-dot]');
   const fig = document.querySelector<HTMLElement>('[data-cursor-fig]');
   const tag = document.querySelector<HTMLElement>('[data-cursor-tag]');
-  const caret = document.querySelector<HTMLElement>('[data-cursor-caret]');
 
-  if (root && ring && dot && fig && tag && caret && fine.matches && !reduce.matches) {
-    const html = document.documentElement;
-    html.classList.add('has-cursor');
+  if (root && ring && fig && tag && fine.matches && !reduce.matches) {
+    document.documentElement.classList.add('has-cursor');
 
-    const INTERACTIVE = 'a, button, [role="button"], summary, label, select';
-    const FIELD = 'input, textarea, [contenteditable="true"]';
-    const TEXT = 'p, h1, h2, h3, h4, li, dd, dt, blockquote, figcaption, time';
+    const FIELD = 'input, textarea, select, [contenteditable="true"]';
 
     // Pointer, plus the two eased followers (ring, tag)
     const pointer = { x: -100, y: -100 };
@@ -72,9 +61,7 @@
     const tick = (now: number) => {
       const dt = Math.min(0.05, (now - (last || now)) / 1000);
       last = now;
-      place(dot, pointer.x, pointer.y);
       place(fig, pointer.x, pointer.y);
-      place(caret, pointer.x, pointer.y);
       const ringMoving = follow(ringPos, 14, dt);
       const tagMoving = follow(tagPos, 18, dt);
       place(ring, ringPos.x, ringPos.y);
@@ -87,16 +74,17 @@
     };
 
     const setState = (target: Element | null) => {
-      let state = 'default';
-      if (target) {
-        if (target.closest(FIELD)) state = 'field';
-        // Header and mobile menu use the hero's Figma cursor, links included
-        else if (target.closest('[data-header], [data-menu]')) state = 'hero';
+      let state = 'none';
+      if (target && !target.closest(FIELD)) {
+        if (target.closest('[data-hero], [data-header], [data-menu]')) state = 'hero';
         else if (target.closest('.project-card')) state = 'view';
-        else if (target.closest('.btn-primary, .btn-outline')) state = 'button';
-        else if (target.closest(INTERACTIVE)) state = 'link';
-        else if (target.closest('[data-hero]')) state = 'hero';
-        else if (target.closest(TEXT)) state = 'text';
+      }
+      if (root.dataset.state === state) return;
+      // Entering an area: start the followers at the pointer, no fly-in
+      if (state !== 'none') {
+        ringPos.x = tagPos.x = pointer.x;
+        ringPos.y = tagPos.y = pointer.y;
+        kick();
       }
       root.dataset.state = state;
     };
@@ -108,9 +96,6 @@
         pointer.x = event.clientX;
         pointer.y = event.clientY;
         if (!visible) {
-          // First move: start the followers where the pointer is, no fly-in
-          ringPos.x = tagPos.x = pointer.x;
-          ringPos.y = tagPos.y = pointer.y;
           visible = true;
           root.classList.add('is-visible');
         }
