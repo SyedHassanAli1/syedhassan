@@ -8,6 +8,12 @@ year: '2024'
 disciplines: [Design system, Front-end]
 cover: ../../assets/projects/placeholder-04.svg
 coverAlt: Placeholder component library overview
+screens:
+  device: desktop
+  images:
+    - ../../assets/screens/desktop-table.svg
+    - ../../assets/screens/desktop-dashboard.svg
+    - ../../assets/screens/desktop-detail.svg
 cardLayout: wide
 order: 4
 ---
