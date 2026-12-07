@@ -20,10 +20,10 @@ export const about = {
   statement:
     'I’m a product designer who writes code. I care about the details people feel but rarely notice, and I’d rather ship a good idea than polish a perfect one forever.',
 
+  /** Two short paragraphs: they sit beside the portrait, so keep them brief */
   bio: [
-    'Placeholder bio, first paragraph. Where you started, what pulled you into product design, and how a background in both design and front-end development shapes the way you work.',
-    'Second paragraph. The kinds of products and problems you do your best work on: complex workflows, AI-powered tools, systems that need to scale. Mention the teams and people you like working with.',
-    'Third paragraph. How you work day to day: close to engineers, prototyping early, testing with real users, and caring about the last 10% that makes a product feel finished.',
+    'Placeholder bio, first paragraph. Where you started, what pulled you into product design, and how working in both design and front-end code shapes the way you work.',
+    'Second paragraph. The products and problems you do your best work on, and how you like to work day to day: close to engineers, prototyping early, caring about the last 10%.',
   ],
 
   facts: [

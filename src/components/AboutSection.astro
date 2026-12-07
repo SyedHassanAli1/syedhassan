@@ -21,68 +21,72 @@ const portrait = realPortrait ?? portraitPlaceholder;
   aria-labelledby="about-title"
 >
   <div class="container-x">
-    <h2
-      id="about-title"
-      class="text-[clamp(2.5rem,5.2vw,4.75rem)] leading-[0.95] font-medium tracking-[-0.045em] text-fg"
-      data-reveal
+    <!-- Introduction: portrait and text share one screen -->
+    <div
+      class:list={[
+        'grid gap-10 md:gap-12 lg:grid-cols-12 lg:items-center lg:gap-8',
+        !showPortrait && 'lg:grid-cols-1',
+      ]}
     >
-      About
-    </h2>
-
-    <div class="mt-8 grid gap-12 md:mt-10 md:gap-14 lg:mt-12 lg:grid-cols-12 lg:gap-8">
-      <!-- Left: statement, portrait -->
-      <div class="lg:col-span-5">
-        <p
-          class="max-w-[24ch] text-[clamp(1.5rem,2.3vw,2.125rem)] leading-[1.22] tracking-[-0.025em] text-pretty text-fg"
-          data-reveal
-          style="--reveal-delay: 80ms"
-        >
-          {statement}
-        </p>
-
-        {
-          showPortrait && (
-            <figure
-              class="about-portrait mt-10 aspect-[4/5] max-w-[420px] overflow-hidden rounded-[20px] border border-line bg-raised md:mt-12"
-              data-reveal
-              style="--reveal-delay: 140ms"
-            >
+      {
+        showPortrait && (
+          <figure class="about-portrait lg:col-span-5" data-reveal>
+            <div class="about-portrait__mask h-full overflow-hidden rounded-[20px] border border-line bg-raised">
               <Image
                 src={portrait}
                 alt={realPortrait ? portraitAlt : ''}
-                widths={[420, 640, 840]}
-                sizes="(min-width: 1024px) 420px, (min-width: 640px) 420px, 100vw"
+                widths={[480, 720, 960, 1200]}
+                sizes="(min-width: 1024px) 40vw, 100vw"
                 class="h-full w-full object-cover"
                 loading="lazy"
                 decoding="async"
               />
-            </figure>
-          )
-        }
-      </div>
+            </div>
+          </figure>
+        )
+      }
 
-      <!-- Right: bio and facts -->
-      <div class="lg:col-span-6 lg:col-start-7">
-        <div class="max-w-[58ch] space-y-5 text-[16px] leading-[1.7] text-pretty text-muted sm:text-[17px]" data-reveal style="--reveal-delay: 120ms">
-          {bio.map((paragraph) => <p>{paragraph}</p>)}
-        </div>
-
-        <dl
-          class="mt-12 grid grid-cols-1 border-t border-line sm:grid-cols-2 sm:gap-x-8 md:mt-14"
+      <div class:list={[showPortrait && 'lg:col-span-7 lg:col-start-6 lg:pl-12 xl:pl-16']}>
+        <h2
+          id="about-title"
+          class="flex items-center gap-3 font-mono text-[12px] tracking-[0.08em] text-muted uppercase"
+          data-reveal
+          style="--reveal-delay: 120ms"
+        >
+          <span class="h-px w-6 bg-line-strong" aria-hidden="true"></span>
+          About
+        </h2>
+        <p
+          class="mt-6 max-w-[22ch] text-[clamp(1.75rem,3vw,2.75rem)] leading-[1.12] font-medium tracking-[-0.035em] text-pretty text-fg md:mt-8"
           data-reveal
           style="--reveal-delay: 180ms"
         >
-          {
-            facts.map((fact) => (
-              <div class="border-b border-line py-4 max-sm:last:border-b-0">
-                <dt class="font-mono text-[11px] tracking-[0.06em] text-muted uppercase">{fact.label}</dt>
-                <dd class="mt-1.5 text-[15px] text-fg">{fact.value}</dd>
-              </div>
-            ))
-          }
-        </dl>
+          {statement}
+        </p>
+        <div
+          class="mt-8 max-w-[54ch] space-y-5 text-[16px] leading-[1.7] text-pretty text-muted sm:text-[17px] md:mt-10"
+          data-reveal
+          style="--reveal-delay: 240ms"
+        >
+          {bio.map((paragraph) => <p>{paragraph}</p>)}
+        </div>
       </div>
     </div>
+
+    <!-- Facts: one calm row under the introduction -->
+    <dl
+      class="mt-16 grid grid-cols-2 gap-x-6 border-t border-line md:mt-20 md:grid-cols-3 lg:mt-24 lg:grid-cols-6 lg:gap-x-8"
+      data-reveal
+    >
+      {
+        facts.map((fact) => (
+          <div class="border-b border-line py-5 lg:border-b-0 lg:pt-6 lg:pb-0">
+            <dt class="font-mono text-[11px] tracking-[0.06em] text-muted uppercase">{fact.label}</dt>
+            <dd class="mt-2 text-[15px] leading-snug text-fg">{fact.value}</dd>
+          </div>
+        ))
+      }
+    </dl>
 
     {
       offTheClock.length > 0 && (

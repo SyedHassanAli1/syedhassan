@@ -334,8 +334,41 @@
     color 0.35s var(--ease-out-quart);
 }
 
+/* About portrait: always fits the screen (height capped by the viewport,
+   width follows at 4:5), then reveals from a mask as the image settles. */
+.about-portrait {
+  --portrait-h: min(calc(100svh - 10rem), 760px);
+  aspect-ratio: 4 / 5;
+  width: min(100%, calc(var(--portrait-h) * 0.8));
+}
+@media (max-width: 1023px) {
+  .about-portrait {
+    --portrait-h: 65svh;
+  }
+}
 .about-portrait img {
-  transition: transform 1.2s var(--ease-out-expo);
+  transition:
+    transform 1.2s var(--ease-out-expo),
+    scale 1.6s var(--ease-out-expo);
+}
+/* The mask is clipped, not the figure: a clipped target never reports as
+   visible to the IntersectionObserver that triggers the reveal. */
+.js .about-portrait[data-reveal] {
+  opacity: 1;
+  transform: none;
+}
+.js .about-portrait[data-reveal] .about-portrait__mask {
+  clip-path: inset(100% 0 0 0 round 20px);
+  transition: clip-path 1.2s var(--ease-out-expo);
+}
+.js .about-portrait[data-reveal].is-revealed .about-portrait__mask {
+  clip-path: inset(0 0 0 0 round 20px);
+}
+.js .about-portrait[data-reveal] img {
+  scale: 1.12;
+}
+.js .about-portrait[data-reveal].is-revealed img {
+  scale: 1;
 }
 
 @media (hover: hover) {
@@ -1124,5 +1157,15 @@ html.has-cursor .cursor {
   }
   .btn-primary::after {
     display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .js .about-portrait[data-reveal] .about-portrait__mask {
+    clip-path: none;
+    transition: none;
+  }
+  .js .about-portrait[data-reveal] img {
+    scale: 1;
   }
 }
