@@ -989,7 +989,7 @@
 /* ------------------------------------------------------------------
    Custom cursor (Cursor.astro). Only active on html.has-cursor (mouse,
    no reduced motion): the Figma arrow site-wide, the View circle on
-   project cards, and the system cursor in the rest of Work and in fields.
+   project cards, and the system cursor in form fields.
 ------------------------------------------------------------------- */
 .cursor {
   display: none;
@@ -1001,15 +1001,8 @@ html.has-cursor,
 html.has-cursor * {
   cursor: none !important;
 }
-/* (cursor is inherited, so these set values explicitly rather than revert) */
-html.has-cursor :is(#work, #work *, input, textarea, select, [contenteditable='true']) {
+html.has-cursor :is(input, textarea, select, [contenteditable='true']) {
   cursor: auto !important;
-}
-html.has-cursor #work :is(a, button, [role='button'], summary, label) {
-  cursor: pointer !important;
-}
-html.has-cursor #work :is(.project-card, .project-card *) {
-  cursor: none !important;
 }
 .cursor > * {
   position: fixed;
@@ -1049,7 +1042,7 @@ html.has-cursor #work :is(.project-card, .project-card *) {
   scale: 0.9;
 }
 
-/* Figma-style multiplayer cursor (everywhere but the Work section) */
+/* Figma-style multiplayer cursor (everywhere but project cards) */
 .cursor__fig {
   translate: -2px -1.5px; /* puts the arrow's tip on the pointer */
   transition: opacity 0.2s var(--ease-out-quart);

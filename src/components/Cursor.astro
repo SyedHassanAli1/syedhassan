@@ -4,8 +4,7 @@
  *
  * - Site-wide: a Figma-style multiplayer cursor, a lime arrow with a "You"
  *   tag that trails slightly behind.
- * - Work section: project cards show a lime "View" circle; the rest of the
- *   section keeps the normal system cursor.
+ * - Project cards: a lime "View" circle instead.
  * - Form fields always keep the system cursor.
  *
  * The system cursor is hidden only while this script runs (html.has-cursor),
@@ -77,8 +76,7 @@
     const setState = (target: Element | null) => {
       let state = 'none';
       if (target && !target.closest(FIELD)) {
-        if (target.closest('#work')) state = target.closest('.project-card') ? 'view' : 'none';
-        else state = 'arrow';
+        state = target.closest('.project-card') ? 'view' : 'arrow';
       }
       if (root.dataset.state === state) return;
       // Entering an area: start the followers at the pointer, no fly-in
