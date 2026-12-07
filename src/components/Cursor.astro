@@ -8,7 +8,7 @@
  *     links             → the ring grows and tints
  *     pill buttons      → just a small dark dot (the button's own hover does the rest)
  *     project cards     → the ring becomes a "View" circle
- *     reading text      → the ring narrows into a text caret
+ *     reading text      → the ring fades and a thin text caret takes its place
  *     form fields       → the custom cursor steps aside for the native one
  *
  * The page's own cursor is hidden only while this is running (html.has-cursor),
@@ -19,6 +19,7 @@
 <div class="cursor" aria-hidden="true" data-cursor>
   <span class="cursor__ring" data-cursor-ring><span class="cursor__view">View</span></span>
   <span class="cursor__dot" data-cursor-dot></span>
+  <span class="cursor__caret" data-cursor-caret></span>
   <span class="cursor__fig" data-cursor-fig>
     <svg viewBox="0 0 20 22" width="20" height="22">
       <path
@@ -38,8 +39,9 @@
   const dot = document.querySelector<HTMLElement>('[data-cursor-dot]');
   const fig = document.querySelector<HTMLElement>('[data-cursor-fig]');
   const tag = document.querySelector<HTMLElement>('[data-cursor-tag]');
+  const caret = document.querySelector<HTMLElement>('[data-cursor-caret]');
 
-  if (root && ring && dot && fig && tag && fine.matches && !reduce.matches) {
+  if (root && ring && dot && fig && tag && caret && fine.matches && !reduce.matches) {
     const html = document.documentElement;
     html.classList.add('has-cursor');
 
@@ -72,6 +74,7 @@
       last = now;
       place(dot, pointer.x, pointer.y);
       place(fig, pointer.x, pointer.y);
+      place(caret, pointer.x, pointer.y);
       const ringMoving = follow(ringPos, 14, dt);
       const tagMoving = follow(tagPos, 18, dt);
       place(ring, ringPos.x, ringPos.y);

@@ -1,0 +1,216 @@
+---
+/**
+ * The Double Diamond, drawn like a pen-tool path.
+ *
+ * - The two edges (upper and lower) draw from "Brief" to "Shipped" as the
+ *   diagram scrolls through the viewport; anchor points fill as the line
+ *   reaches them.
+ * - Hovering a stage (or its half of a diamond) selects it Figma-style:
+ *   the half tints, its anchors show bezier handles, other stages dim.
+ *
+ * Lines live in an SVG stretched to the box (non-scaling strokes); anchors,
+ * handles and labels are HTML placed in percentages, so they stay crisp
+ * and correctly sized at every width.
+ */
+import type { Phase } from '../config/process';
+
+interface Props {
+  phases: readonly Phase[];
+  diamonds: { first: string; second: string };
+  milestones: { start: string; middle: string; end: string };
+}
+
+const { phases, diamonds, milestones } = Astro.props;
+
+// Geometry in a 1200 × 220 box
+const W = 1200;
+const H = 220;
+const Y_MID = 110;
+const Y_TOP = 12;
+const Y_BOT = 208;
+const X = [6, 300, 600, 900, 1194];
+
+const upperPoints = [[X[0], Y_MID], [X[1], Y_TOP], [X[2], Y_MID], [X[3], Y_TOP], [X[4], Y_MID]];
+const lowerPoints = [[X[0], Y_MID], [X[1], Y_BOT], [X[2], Y_MID], [X[3], Y_BOT], [X[4], Y_MID]];
+const toPath = (pts: number[][]) => pts.map(([x, y], i) => `${i ? 'L' : 'M'}${x} ${y}`).join(' ');
+const upper = toPath(upperPoints);
+const lower = toPath(lowerPoints);
+
+// Each stage's half of a diamond
+const halves = [
+  `${X[0]},${Y_MID} ${X[1]},${Y_TOP} ${X[1]},${Y_BOT}`,
+  `${X[1]},${Y_TOP} ${X[2]},${Y_MID} ${X[1]},${Y_BOT}`,
+  `${X[2]},${Y_MID} ${X[3]},${Y_TOP} ${X[3]},${Y_BOT}`,
+  `${X[3]},${Y_TOP} ${X[4]},${Y_MID} ${X[3]},${Y_BOT}`,
+];
+
+const pct = (x: number, y: number) => `left: ${(x / W) * 100}%; top: ${(y / H) * 100}%`;
+
+/**
+ * Anchors: `at` is how far along the path (0–1) the line reaches them;
+ * `stage` is the stage whose selection shows this anchor's handle;
+ * `handle` is the handle's direction.
+ */
+const anchors = [
+  { x: X[0], y: Y_MID, at: 0, stage: -1, handle: '' },
+  { x: X[1], y: Y_TOP, at: 0.25, stage: 0, handle: 'h' },
+  { x: X[1], y: Y_BOT, at: 0.25, stage: 0, handle: 'h' },
+  { x: X[2], y: Y_MID, at: 0.5, stage: 1, handle: 'v' },
+  { x: X[3], y: Y_TOP, at: 0.75, stage: 2, handle: 'h' },
+  { x: X[3], y: Y_BOT, at: 0.75, stage: 2, handle: 'h' },
+  { x: X[4], y: Y_MID, at: 1, stage: 3, handle: 'v', end: true },
+];
+
+const pad = (n: number) => String(n + 1).padStart(2, '0');
+---
+
+<div class="dd" data-dd>
+  <!-- Which diamond is which -->
+  <div class="grid grid-cols-2 font-mono text-[11px] tracking-[0.06em] text-muted uppercase" aria-hidden="true">
+    <p class="text-center">{diamonds.first}</p>
+    <p class="text-center">{diamonds.second}</p>
+  </div>
+
+  <div class="dd__diagram relative mt-4" aria-hidden="true">
+    <svg class="absolute inset-0 h-full w-full overflow-visible" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none">
+      {halves.map((points, i) => <polygon class="dd__half" points={points} data-for={i} />)}
+      <line class="dd__axis" x1={X[0]} y1={Y_MID} x2={X[4]} y2={Y_MID} />
+      <path class="dd__ghost" d={upper} />
+      <path class="dd__ghost" d={lower} />
+      <path class="dd__line" d={upper} data-dd-line data-points={JSON.stringify(upperPoints)} />
+      <path class="dd__line" d={lower} data-dd-line data-points={JSON.stringify(lowerPoints)} />
+    </svg>
+
+    {
+      anchors.map((a) => (
+        <span
+          class:list={['dd__anchor', a.end && 'dd__anchor--end']}
+          style={pct(a.x, a.y)}
+          data-at={a.at}
+          data-for={a.stage}
+        >
+          {a.handle && <span class:list={['dd__handle', `dd__handle--${a.handle}`]} />}
+        </span>
+      ))
+    }
+
+    <span class="dd__milestone" style={`${pct(X[0], Y_MID)}; translate: 0 calc(-100% - 14px)`}>
+      {milestones.start}
+    </span>
+    <span class="dd__milestone" style={`${pct(X[2], Y_MID)}; translate: -50% 16px`}>
+      {milestones.middle}
+    </span>
+    <span class="dd__milestone" style={`${pct(X[4], Y_MID)}; translate: -100% calc(-100% - 14px)`}>
+      {milestones.end}
+    </span>
+  </div>
+
+  <!-- Stages, one under each half -->
+  <ol class="mt-12 grid gap-y-10 sm:grid-cols-2 sm:gap-x-8 md:mt-14 lg:grid-cols-4 lg:gap-x-0" aria-label="Process">
+    {
+      phases.map((phase, i) => (
+        <li
+          class="dd__stage lg:pr-8"
+          data-for={i}
+          data-reveal
+          style={i > 0 ? `--reveal-delay: ${i * 90}ms` : undefined}
+        >
+          <p class="flex items-center gap-3 font-mono text-[11px] text-muted">
+            <span class="text-subtle">{pad(i)}</span>
+            <span class="dd__mode">{phase.mode === 'open' ? 'Open up' : 'Narrow down'}</span>
+          </p>
+          <h3 class="mt-4 text-[clamp(1.25rem,1.6vw,1.5rem)] leading-[1.15] font-medium tracking-[-0.025em] text-fg">
+            {phase.title}
+          </h3>
+          <p class="mt-3 max-w-[38ch] text-[15px] leading-[1.6] text-pretty text-muted">{phase.description}</p>
+          <ul class="mt-5 flex flex-wrap gap-x-4 gap-y-1 font-mono text-[12px] leading-[1.7] text-muted" aria-label="Outputs">
+            {phase.outputs.map((output) => (
+              <li class="whitespace-nowrap">{output}</li>
+            ))}
+          </ul>
+        </li>
+      ))
+    }
+  </ol>
+</div>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-dd]');
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  if (root) {
+    const lines = [...root.querySelectorAll<SVGPathElement>('[data-dd-line]')];
+    const anchors = [...root.querySelectorAll<HTMLElement>('.dd__anchor')];
+    const diagram = root.querySelector<HTMLElement>('.dd__diagram')!;
+
+    /* ---- Draw on scroll ----
+       The SVG is stretched to its box with non-scaling strokes, so dash
+       lengths are in screen pixels: measure each path at its drawn size. */
+    const W = 1200;
+    const H = 220;
+    let lengths: number[] = [];
+    let progress = 0;
+
+    const measure = () => {
+      const sx = diagram.clientWidth / W;
+      const sy = diagram.clientHeight / H;
+      lengths = lines.map((line) => {
+        const pts = JSON.parse(line.dataset.points!) as number[][];
+        let total = 0;
+        for (let i = 1; i < pts.length; i++) {
+          total += Math.hypot((pts[i][0] - pts[i - 1][0]) * sx, (pts[i][1] - pts[i - 1][1]) * sy);
+        }
+        line.style.strokeDasharray = `${total} ${total}`;
+        return total;
+      });
+    };
+
+    const setProgress = (p: number) => {
+      progress = p;
+      lines.forEach((line, i) => (line.style.strokeDashoffset = String(lengths[i] * (1 - p))));
+      anchors.forEach((a) => a.classList.toggle('is-lit', p >= Number(a.dataset.at) - 0.001));
+    };
+
+    measure();
+    window.addEventListener('resize', () => {
+      measure();
+      setProgress(progress);
+    });
+
+    if (reduce) {
+      setProgress(1);
+    } else {
+      setProgress(0);
+      let frame = 0;
+      const update = () => {
+        frame = 0;
+        const rect = diagram.getBoundingClientRect();
+        const vh = window.innerHeight;
+        // 0 when the diagram's top is 85% down the screen, 1 when it reaches 35%
+        const p = Math.min(1, Math.max(0, (vh * 0.85 - rect.top) / (vh * 0.5)));
+        setProgress(p);
+      };
+      const onScroll = () => {
+        if (!frame) frame = requestAnimationFrame(update);
+      };
+      new IntersectionObserver(([entry]) => {
+        if (entry.isIntersecting) window.addEventListener('scroll', onScroll, { passive: true });
+        else window.removeEventListener('scroll', onScroll);
+        update();
+      }).observe(root);
+    }
+
+    /* ---- Select a stage (mouse) ---- */
+    const parts = [...root.querySelectorAll<HTMLElement | SVGElement>('[data-for]')];
+    const select = (index: string | null) => {
+      root.classList.toggle('has-active', index !== null);
+      parts.forEach((el) => el.classList.toggle('is-active', index !== null && el.dataset.for === index));
+    };
+    root.querySelectorAll<HTMLElement | SVGElement>('.dd__stage, .dd__half').forEach((el) => {
+      el.addEventListener('pointerenter', (event) => {
+        if ((event as PointerEvent).pointerType === 'mouse') select(el.dataset.for ?? null);
+      });
+      el.addEventListener('pointerleave', () => select(null));
+    });
+  }
+</script>

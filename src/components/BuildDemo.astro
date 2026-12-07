@@ -1,0 +1,183 @@
+---
+/**
+ * "Design → code": one button built step by step, frame to production.
+ * Plays through once when it scrolls into view, then stays on "Shipped".
+ * Every step is also a tab, so visitors can step through it themselves.
+ * Reduced motion: no autoplay; it opens on the last step.
+ */
+import type { PipelineStep } from '../config/process';
+
+interface Props {
+  steps: readonly PipelineStep[];
+}
+
+const { steps } = Astro.props;
+const pad = (n: number) => String(n + 1).padStart(2, '0');
+const last = steps.length - 1;
+---
+
+<div class="build" data-build style={`--steps: ${steps.length}`}>
+  <!-- Rail: tabs with a progress line underneath -->
+  <div class="build__rail relative" role="tablist" aria-label="Design to code, step by step">
+    {
+      steps.map((step, i) => (
+        <button
+          type="button"
+          role="tab"
+          id={`build-tab-${i}`}
+          aria-controls={`build-pane-${i}`}
+          aria-selected={i === last ? 'true' : 'false'}
+          tabindex={i === last ? 0 : -1}
+          class="build__tab"
+          data-build-tab={i}
+        >
+          <span class="font-mono text-[11px] text-subtle">{pad(i)}</span>
+          <span class="build__tab-label text-[14px] font-medium tracking-[-0.01em] text-fg md:text-[15px]">
+            {step.label}
+          </span>
+          <span class="hidden font-mono text-[12px] text-muted md:block">{step.tool}</span>
+        </button>
+      ))
+    }
+    <span class="build__track" aria-hidden="true"><span class="build__fill"></span></span>
+  </div>
+
+  <!-- Stage: one pane per step, stacked -->
+  <div class="build__stage mt-6 rounded-[20px] border border-line bg-raised">
+    <!-- 01 Design: a Figma frame -->
+    <div class="build__pane" role="tabpanel" id="build-pane-0" aria-labelledby="build-tab-0" data-build-pane="0">
+      <p class="build__pane-title">01 · Design · Figma</p>
+      <div class="build__frame">
+        <span class="build__frame-name">Button / Primary</span>
+        <span class="build__wire"><span></span></span>
+        <span class="build__corner" style="left: 0; top: 0; translate: -50% -50%"></span>
+        <span class="build__corner" style="right: 0; top: 0; translate: 50% -50%"></span>
+        <span class="build__corner" style="left: 0; bottom: 0; translate: -50% 50%"></span>
+        <span class="build__corner" style="right: 0; bottom: 0; translate: 50% 50%"></span>
+        <span class="build__size">200 × 52</span>
+      </div>
+      <p class="build__note">A frame in Figma: layout and intent, no styling yet.</p>
+    </div>
+
+    <!-- 02 Tokens: the frame picks up the system -->
+    <div class="build__pane" role="tabpanel" id="build-pane-1" aria-labelledby="build-tab-1" data-build-pane="1">
+      <p class="build__pane-title">02 · Tokens · Variables</p>
+      <span class="demo-btn">Get started</span>
+      <ul class="mt-6 flex flex-wrap justify-center gap-2 font-mono text-[12px] text-muted">
+        <li class="build__token"><span class="size-3 rounded-[3px] bg-accent"></span>color.accent</li>
+        <li class="build__token"><span class="size-3 rounded-full border border-muted"></span>radius.full</li>
+        <li class="build__token"><span class="h-px w-3 bg-muted"></span>space.6</li>
+        <li class="build__token"><span class="text-[11px] text-fg">Aa</span>text.label</li>
+      </ul>
+      <p class="build__note">Colour, shape and spacing come from shared variables.</p>
+    </div>
+
+    <!-- 03 Components: every state designed -->
+    <div class="build__pane" role="tabpanel" id="build-pane-2" aria-labelledby="build-tab-2" data-build-pane="2">
+      <p class="build__pane-title">03 · Components · UI library</p>
+      <ul class="grid grid-cols-2 gap-x-6 gap-y-5 sm:flex sm:gap-6">
+        <li class="build__state"><span class="demo-btn demo-btn--sm">Get started</span>Default</li>
+        <li class="build__state"><span class="demo-btn demo-btn--sm demo-btn--hover">Get started</span>Hover</li>
+        <li class="build__state"><span class="demo-btn demo-btn--sm demo-btn--pressed">Get started</span>Pressed</li>
+        <li class="build__state"><span class="demo-btn demo-btn--sm demo-btn--disabled">Get started</span>Disabled</li>
+      </ul>
+      <p class="build__note">One component, every state, ready for the library.</p>
+    </div>
+
+    <!-- 04 Code -->
+    <div class="build__pane" role="tabpanel" id="build-pane-3" aria-labelledby="build-tab-3" data-build-pane="3">
+      <p class="build__pane-title">04 · Code · TypeScript</p>
+      <pre class="build__code"><code><span class="text-muted">&lt;</span><span class="text-accent-ink">Button</span> <span class="text-muted">variant=</span><span class="text-fg">"primary"</span> <span class="text-muted">size=</span><span class="text-fg">"lg"</span><span class="text-muted">&gt;</span>
+  Get started
+<span class="text-muted">&lt;/</span><span class="text-accent-ink">Button</span><span class="text-muted">&gt;</span></code></pre>
+      <p class="build__note">The same component in TypeScript, using the same tokens.</p>
+    </div>
+
+    <!-- 05 Shipped -->
+    <div class="build__pane is-active" role="tabpanel" id="build-pane-4" aria-labelledby="build-tab-4" data-build-pane="4">
+      <p class="build__pane-title">05 · Shipped · Netlify</p>
+      <div class="build__browser">
+        <div class="flex items-center gap-1.5 border-b border-line px-3 py-2.5">
+          <span class="size-2 rounded-full bg-line-strong"></span>
+          <span class="size-2 rounded-full bg-line-strong"></span>
+          <span class="size-2 rounded-full bg-line-strong"></span>
+          <span class="mx-auto rounded-full bg-ink px-3 py-0.5 font-mono text-[11px] text-muted">yourproduct.com</span>
+        </div>
+        <div class="grid place-items-center px-6 py-8">
+          <span class="demo-btn">Get started <span aria-hidden="true">→</span></span>
+        </div>
+      </div>
+      <p class="build__note flex items-center gap-2"><span class="status-dot" aria-hidden="true"></span>Live, and identical to the design.</p>
+    </div>
+  </div>
+</div>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-build]');
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  if (root) {
+    const tabs = [...root.querySelectorAll<HTMLButtonElement>('[data-build-tab]')];
+    const panes = [...root.querySelectorAll<HTMLElement>('[data-build-pane]')];
+    const last = tabs.length - 1;
+    let timer = 0;
+    let stopped = false;
+
+    const show = (index: number) => {
+      root.style.setProperty('--step', String(index));
+      tabs.forEach((tab, i) => {
+        const on = i === index;
+        tab.setAttribute('aria-selected', String(on));
+        tab.tabIndex = on ? 0 : -1;
+        tab.classList.toggle('is-done', i < index);
+      });
+      panes.forEach((pane, i) => {
+        pane.classList.toggle('is-active', i === index);
+        pane.inert = i !== index;
+      });
+    };
+
+    const stop = () => {
+      stopped = true;
+      window.clearTimeout(timer);
+    };
+
+    // Manual control: click, or arrow keys between tabs
+    tabs.forEach((tab, i) => {
+      tab.addEventListener('click', () => {
+        stop();
+        show(i);
+      });
+      tab.addEventListener('keydown', (event) => {
+        const move = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0;
+        if (!move) return;
+        event.preventDefault();
+        const next = (i + move + tabs.length) % tabs.length;
+        stop();
+        show(next);
+        tabs[next].focus();
+      });
+    });
+
+    if (reduce) {
+      show(last);
+    } else {
+      // Start on the first step and play through once when in view
+      show(0);
+      const play = (index: number) => {
+        if (stopped) return;
+        show(index);
+        if (index < last) timer = window.setTimeout(() => play(index + 1), 1700);
+      };
+      const observer = new IntersectionObserver(
+        ([entry]) => {
+          if (!entry.isIntersecting) return;
+          observer.disconnect();
+          timer = window.setTimeout(() => play(1), 900);
+        },
+        { threshold: 0.6 },
+      );
+      observer.observe(root);
+    }
+  }
+</script>
