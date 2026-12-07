@@ -1,0 +1,134 @@
+---
+/**
+ * Custom cursor (desktop pointers only; off for touch and reduced motion).
+ *
+ * - In the hero: a Figma-style multiplayer cursor, a lime arrow with a "You"
+ *   tag that trails slightly behind.
+ * - Everywhere else: a small dot with a ring that follows with a soft lag.
+ *     links             → the ring grows and tints
+ *     pill buttons      → just a small dark dot (the button's own hover does the rest)
+ *     project cards     → the ring becomes a "View" circle
+ *     reading text      → the ring narrows into a text caret
+ *     form fields       → the custom cursor steps aside for the native one
+ *
+ * The page's own cursor is hidden only while this is running (html.has-cursor),
+ * so if the script never runs, the normal cursor is untouched.
+ */
+---
+
+<div class="cursor" aria-hidden="true" data-cursor>
+  <span class="cursor__ring" data-cursor-ring><span class="cursor__view">View</span></span>
+  <span class="cursor__dot" data-cursor-dot></span>
+  <span class="cursor__fig" data-cursor-fig>
+    <svg viewBox="0 0 20 22" width="20" height="22">
+      <path
+        d="M2.2 1.6 17.4 9.3c.8.4.7 1.6-.2 1.8l-6.3 1.6-3 5.8c-.4.8-1.6.7-1.8-.2L1 2.9c-.2-.9.6-1.6 1.2-1.3Z"
+      ></path>
+    </svg>
+  </span>
+  <span class="cursor__tag" data-cursor-tag>You</span>
+</div>
+
+<script>
+  const fine = window.matchMedia('(hover: hover) and (pointer: fine)');
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  const root = document.querySelector<HTMLElement>('[data-cursor]');
+  const ring = document.querySelector<HTMLElement>('[data-cursor-ring]');
+  const dot = document.querySelector<HTMLElement>('[data-cursor-dot]');
+  const fig = document.querySelector<HTMLElement>('[data-cursor-fig]');
+  const tag = document.querySelector<HTMLElement>('[data-cursor-tag]');
+
+  if (root && ring && dot && fig && tag && fine.matches && !reduce.matches) {
+    const html = document.documentElement;
+    html.classList.add('has-cursor');
+
+    const INTERACTIVE = 'a, button, [role="button"], summary, label, select';
+    const FIELD = 'input, textarea, [contenteditable="true"]';
+    const TEXT = 'p, h1, h2, h3, h4, li, dd, dt, blockquote, figcaption, time';
+
+    // Pointer, plus the two eased followers (ring, tag)
+    const pointer = { x: -100, y: -100 };
+    const ringPos = { x: -100, y: -100 };
+    const tagPos = { x: -100, y: -100 };
+    let frame = 0;
+    let last = 0;
+    let visible = false;
+
+    const place = (el: HTMLElement, x: number, y: number) => {
+      el.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+    };
+
+    // Time-based easing so the lag feels the same at 60 Hz and 120 Hz
+    const follow = (pos: { x: number; y: number }, speed: number, dt: number) => {
+      const k = 1 - Math.exp(-speed * dt);
+      pos.x += (pointer.x - pos.x) * k;
+      pos.y += (pointer.y - pos.y) * k;
+      return Math.abs(pointer.x - pos.x) + Math.abs(pointer.y - pos.y) > 0.1;
+    };
+
+    const tick = (now: number) => {
+      const dt = Math.min(0.05, (now - (last || now)) / 1000);
+      last = now;
+      place(dot, pointer.x, pointer.y);
+      place(fig, pointer.x, pointer.y);
+      const ringMoving = follow(ringPos, 14, dt);
+      const tagMoving = follow(tagPos, 18, dt);
+      place(ring, ringPos.x, ringPos.y);
+      place(tag, tagPos.x, tagPos.y);
+      frame = ringMoving || tagMoving ? requestAnimationFrame(tick) : 0;
+      if (!frame) last = 0;
+    };
+    const kick = () => {
+      if (!frame) frame = requestAnimationFrame(tick);
+    };
+
+    const setState = (target: Element | null) => {
+      let state = 'default';
+      if (target) {
+        if (target.closest(FIELD)) state = 'field';
+        else if (target.closest('.project-card')) state = 'view';
+        else if (target.closest('.btn-primary, .btn-outline')) state = 'button';
+        else if (target.closest(INTERACTIVE)) state = 'link';
+        else if (target.closest('[data-hero]')) state = 'hero';
+        else if (target.closest(TEXT)) state = 'text';
+      }
+      root.dataset.state = state;
+    };
+
+    window.addEventListener(
+      'pointermove',
+      (event) => {
+        if (event.pointerType !== 'mouse') return;
+        pointer.x = event.clientX;
+        pointer.y = event.clientY;
+        if (!visible) {
+          // First move: start the followers where the pointer is, no fly-in
+          ringPos.x = tagPos.x = pointer.x;
+          ringPos.y = tagPos.y = pointer.y;
+          visible = true;
+          root.classList.add('is-visible');
+        }
+        kick();
+      },
+      { passive: true },
+    );
+
+    document.addEventListener('pointerover', (event) => setState(event.target as Element));
+    document.documentElement.addEventListener('pointerleave', () => {
+      visible = false;
+      root.classList.remove('is-visible');
+    });
+    window.addEventListener('pointerdown', () => root.classList.add('is-down'));
+    window.addEventListener('pointerup', () => root.classList.remove('is-down'));
+
+    // Scrolling moves content under a still pointer: re-check what's beneath it
+    window.addEventListener(
+      'scroll',
+      () => {
+        if (visible) setState(document.elementFromPoint(pointer.x, pointer.y));
+      },
+      { passive: true },
+    );
+  }
+</script>

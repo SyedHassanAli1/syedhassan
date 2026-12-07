@@ -10,9 +10,6 @@ import { site, disciplines } from '../config/site';
     <div class="hero-canvas__grid"></div>
     <div class="hero-canvas__glow" data-hero-glow></div>
   </div>
-  <div class="hero-cursor-layer" aria-hidden="true">
-    <span class="hero-cursor" data-hero-cursor>X 0 · Y 0</span>
-  </div>
 
   <div class="container-x relative flex flex-1 flex-col">
     <!-- Meta row -->
@@ -199,34 +196,27 @@ import { site, disciplines } from '../config/site';
   }
 
   /* ---------------------------------------------------------------
-     Cursor glow + coordinates. Desktop pointers only.
+     Cursor glow: dots near the pointer light up. Desktop pointers only.
+     (The Figma-style cursor itself lives in Cursor.astro.)
   ---------------------------------------------------------------- */
   const glow = document.querySelector<HTMLElement>('[data-hero-glow]');
-  const tag = document.querySelector<HTMLElement>('[data-hero-cursor]');
   const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
 
-  if (hero && glow && tag && finePointer.matches && !reduceMotion.matches) {
+  if (hero && glow && finePointer.matches && !reduceMotion.matches) {
     let x = 0;
     let y = 0;
     let frame = 0;
-    let overControl = false;
 
     const draw = () => {
       frame = 0;
       glow.style.setProperty('--mx', `${x}px`);
       glow.style.setProperty('--my', `${y}px`);
-      // Flip the tag to the left of the cursor near the right edge
-      const flip = x > hero.clientWidth - 140;
-      tag.style.transform = `translate3d(${flip ? x - 14 - tag.offsetWidth : x + 16}px, ${y + 18}px, 0)`;
-      tag.textContent = `X ${Math.round(x)} · Y ${Math.round(y)}`;
-      tag.classList.toggle('is-hidden', overControl);
     };
 
     hero.addEventListener('pointermove', (event) => {
       const rect = hero.getBoundingClientRect();
       x = event.clientX - rect.left;
       y = event.clientY - rect.top;
-      overControl = !!(event.target as Element).closest('a, button');
       if (!frame) frame = requestAnimationFrame(draw);
     });
     hero.addEventListener('pointerenter', () => hero.classList.add('is-pointer'));

@@ -666,7 +666,7 @@
 /* ------------------------------------------------------------------
    Hero: design-canvas backdrop
    A faint dot grid everywhere; on desktop the dots around the cursor
-   light up and a small tag reads out the X/Y position (script in Hero).
+   light up (script in Hero).
 ------------------------------------------------------------------- */
 .hero-canvas {
   position: absolute;
@@ -696,35 +696,6 @@
 }
 .is-pointer .hero-canvas__glow {
   opacity: 0.9;
-}
-
-.hero-cursor-layer {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  pointer-events: none;
-}
-.hero-cursor {
-  position: absolute;
-  top: 0;
-  left: 0;
-  padding: 3px 7px;
-  border-radius: 5px;
-  background-color: var(--color-accent);
-  color: var(--color-on-accent);
-  font-family: var(--font-mono);
-  font-size: 10.5px;
-  line-height: 1.4;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-  opacity: 0;
-  transition: opacity 0.25s var(--ease-out-quart);
-}
-.is-pointer .hero-cursor {
-  opacity: 1;
-}
-.is-pointer .hero-cursor.is-hidden {
-  opacity: 0;
 }
 
 /* ------------------------------------------------------------------
@@ -980,6 +951,157 @@
   .btn-outline {
     transition: none;
   }
+}
+
+/* ------------------------------------------------------------------
+   Custom cursor (Cursor.astro). Only active on html.has-cursor, which
+   the script sets for mouse users without reduced motion.
+------------------------------------------------------------------- */
+.cursor {
+  display: none;
+}
+html.has-cursor,
+html.has-cursor * {
+  cursor: none !important;
+}
+html.has-cursor :is(input, textarea, [contenteditable='true']) {
+  cursor: text !important;
+}
+html.has-cursor .cursor {
+  display: block;
+}
+.cursor > * {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 100;
+  pointer-events: none;
+  opacity: 0;
+  will-change: transform;
+}
+
+.cursor__dot {
+  width: 6px;
+  height: 6px;
+  translate: -50% -50%;
+  border-radius: 999px;
+  background-color: var(--color-accent-ink);
+  transition:
+    opacity 0.25s var(--ease-out-quart),
+    background-color 0.25s var(--ease-out-quart);
+}
+
+.cursor__ring {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  translate: -50% -50%;
+  overflow: hidden;
+  border: 1px solid color-mix(in oklab, var(--color-fg) 35%, transparent);
+  border-radius: 999px;
+  background-color: transparent;
+  transition:
+    opacity 0.3s var(--ease-out-quart),
+    width 0.45s var(--ease-out-expo),
+    height 0.45s var(--ease-out-expo),
+    border-radius 0.45s var(--ease-out-expo),
+    border-color 0.3s var(--ease-out-quart),
+    background-color 0.3s var(--ease-out-quart),
+    scale 0.3s var(--ease-out-expo);
+}
+.cursor__view {
+  color: var(--color-on-accent);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  opacity: 0;
+  transition: opacity 0.2s var(--ease-out-quart);
+}
+
+/* Figma-style multiplayer cursor (hero only) */
+.cursor__fig {
+  translate: -2px -1.5px; /* puts the arrow's tip on the pointer */
+  transition: opacity 0.25s var(--ease-out-quart);
+}
+.cursor__fig svg {
+  display: block;
+  fill: var(--color-accent);
+  stroke: var(--color-on-accent);
+  stroke-width: 1.2;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 2px 4px rgb(0 0 0 / 0.25));
+}
+.cursor__tag {
+  translate: 15px 21px;
+  padding: 3px 9px 4px;
+  border-radius: 3px 10px 10px 10px;
+  background-color: var(--color-accent);
+  color: var(--color-on-accent);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.35;
+  white-space: nowrap;
+  box-shadow: 0 4px 12px -4px rgb(0 0 0 / 0.3);
+  transition: opacity 0.25s var(--ease-out-quart);
+}
+
+/* Visible states */
+.cursor.is-visible .cursor__dot,
+.cursor.is-visible .cursor__ring {
+  opacity: 1;
+}
+.cursor.is-down .cursor__ring {
+  scale: 0.85;
+}
+
+.cursor[data-state='link'] .cursor__ring {
+  width: 56px;
+  height: 56px;
+  border-color: var(--color-accent-ink);
+  background-color: color-mix(in oklab, var(--color-accent) 16%, transparent);
+}
+.cursor[data-state='view'] .cursor__ring {
+  width: 88px;
+  height: 88px;
+  border-color: var(--color-accent);
+  background-color: var(--color-accent);
+}
+.cursor[data-state='view'] .cursor__view {
+  opacity: 1;
+  transition-delay: 0.1s;
+}
+.cursor[data-state='text'] .cursor__ring {
+  width: 2px;
+  height: 26px;
+  border-color: transparent;
+  border-radius: 2px;
+  background-color: var(--color-fg);
+}
+.cursor:is([data-state='link'], [data-state='view'], [data-state='text']) .cursor__dot {
+  opacity: 0;
+}
+.cursor[data-state='button'] .cursor__ring {
+  opacity: 0;
+  width: 12px;
+  height: 12px;
+}
+.cursor[data-state='button'] .cursor__dot {
+  background-color: var(--color-on-accent);
+  box-shadow: 0 0 0 1.5px color-mix(in oklab, var(--color-fg) 70%, transparent);
+}
+
+.cursor.is-visible[data-state='hero'] .cursor__fig,
+.cursor.is-visible[data-state='hero'] .cursor__tag {
+  opacity: 1;
+}
+.cursor[data-state='hero'] .cursor__dot,
+.cursor[data-state='hero'] .cursor__ring {
+  opacity: 0;
+}
+
+.cursor[data-state='field'] > * {
+  opacity: 0 !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
