@@ -3,6 +3,7 @@ import { Image } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
 import { about } from '../config/about';
 import portraitPlaceholder from '../assets/portrait-placeholder.svg';
+import portraitPlaceholderLight from '../assets/portrait-placeholder-light.svg';
 
 const { statement, bio, facts, showPortrait, portraitAlt, offTheClock } = about;
 
@@ -12,7 +13,6 @@ const portraitFiles = import.meta.glob<{ default: ImageMetadata }>(
   { eager: true },
 );
 const realPortrait = Object.values(portraitFiles)[0]?.default;
-const portrait = realPortrait ?? portraitPlaceholder;
 ---
 
 <section
@@ -32,15 +32,25 @@ const portrait = realPortrait ?? portraitPlaceholder;
         showPortrait && (
           <figure class="about-portrait lg:col-span-5" data-reveal>
             <div class="about-portrait__mask h-full overflow-hidden rounded-[20px] border border-line bg-raised">
-              <Image
-                src={portrait}
-                alt={realPortrait ? portraitAlt : ''}
-                widths={[480, 720, 960, 1200]}
-                sizes="(min-width: 1024px) 40vw, 100vw"
-                class="h-full w-full object-cover"
-                loading="lazy"
-                decoding="async"
-              />
+              {
+                realPortrait ? (
+                  <Image
+                    src={realPortrait}
+                    alt={portraitAlt}
+                    widths={[480, 720, 960, 1200]}
+                    sizes="(min-width: 1024px) 40vw, 100vw"
+                    class="h-full w-full object-cover"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                ) : (
+                  <>
+                    {/* Placeholder frame, one per theme */}
+                    <Image src={portraitPlaceholder} alt="" class="theme-dark-only h-full w-full object-cover" loading="lazy" />
+                    <Image src={portraitPlaceholderLight} alt="" class="theme-light-only h-full w-full object-cover" loading="lazy" />
+                  </>
+                )
+              }
             </div>
           </figure>
         )

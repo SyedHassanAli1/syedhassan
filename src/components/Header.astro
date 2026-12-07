@@ -12,7 +12,7 @@ import { site, nav } from '../config/site';
   <!-- From 768px up, the bar tightens into a floating pill once the page scrolls -->
   <div class="container-x">
     <div class="header-bar flex h-[72px] items-center justify-between">
-      <a href="/" class="flex items-baseline gap-3" aria-label={`${site.name}, home`}>
+      <a href="/" class="hit flex items-baseline gap-3">
         <span class="text-[15px] font-medium tracking-[-0.015em] text-fg">{site.name}</span>
         <span class="header-tagline hidden font-mono text-[11px] tracking-[0.06em] text-muted uppercase lg:inline">
           {site.tagline}
@@ -24,14 +24,14 @@ import { site, nav } from '../config/site';
           {
             nav.map((item) => (
               <li>
-                <a href={item.href} class="link-line hover:text-fg">
+                <a href={item.href} class="hit link-line hover:text-fg">
                   {item.label}
                 </a>
               </li>
             ))
           }
           <li>
-            <a href={site.resume} class="link-line hover:text-fg" target="_blank" rel="noopener">
+            <a href={site.resume} class="hit link-line hover:text-fg" target="_blank" rel="noopener">
               Résumé
             </a>
           </li>

@@ -13,7 +13,7 @@
   --color-line: #262522; /* hairlines */
   --color-fg: #edece8; /* primary text */
   --color-muted: #8f8d86; /* secondary text */
-  --color-subtle: #5c5a55; /* decorative text only */
+  --color-subtle: #807e78; /* faintest text: still 4.5:1 on ink and raised */
   --color-accent: #d4f25c; /* the one accent: used as a fill */
   --color-accent-ink: #d4f25c; /* accent as text, outlines and small marks */
   --color-on-accent: #0b0b0a; /* text/icons placed on an accent fill */
@@ -36,7 +36,7 @@
   --color-line-strong: #c4c1b8;
   --color-fg: #151513;
   --color-muted: #63615b;
-  --color-subtle: #a29f97;
+  --color-subtle: #72706a;
   --color-accent-ink: #5b7a00;
 }
 
@@ -82,6 +82,12 @@
     outline-offset: 3px;
     border-radius: 4px;
   }
+}
+
+/* Show an element in one theme only */
+:root[data-theme='light'] .theme-dark-only,
+:root:not([data-theme='light']) .theme-light-only {
+  display: none;
 }
 
 /* Theme toggle shows the icon of the theme it switches to */
@@ -141,6 +147,17 @@
    Links & buttons
 ------------------------------------------------------------------- */
 @layer components {
+  /* Larger tap area for small text links, without changing their layout
+     (WCAG 2.2 target size: at least 24 × 24px; this gives ~44px tall) */
+  .hit {
+    position: relative;
+  }
+  .hit::after {
+    content: '';
+    position: absolute;
+    inset: -12px -8px;
+  }
+
   /* Underline that draws in from the left on hover */
   .link-line {
     background-image: linear-gradient(currentColor, currentColor);
@@ -1006,7 +1023,7 @@
 /* ------------------------------------------------------------------
    Custom cursor (Cursor.astro). Only active on html.has-cursor (mouse,
    no reduced motion): the Figma arrow site-wide, the View circle on
-   project cards, and the system cursor in form fields.
+   project cards, and the system cursor over body text and form fields.
 ------------------------------------------------------------------- */
 .cursor {
   display: none;
@@ -1020,6 +1037,15 @@ html.has-cursor * {
 }
 html.has-cursor :is(input, textarea, select, [contenteditable='true']) {
   cursor: auto !important;
+}
+/* Body copy keeps the text cursor (links and buttons inside it don't) */
+html.has-cursor :is(main, footer) :is(p, li, dd, dt, blockquote, figcaption, pre, td, th),
+html.has-cursor :is(main, footer) :is(p, li, dd, dt, blockquote, figcaption, pre, td, th) *:not(a, a *, button, button *, [role='tab'], [role='tab'] *) {
+  cursor: text !important;
+}
+html.has-cursor .project-card :is(p, li, dd, dt),
+html.has-cursor .project-card :is(p, li, dd, dt) * {
+  cursor: none !important;
 }
 .cursor > * {
   position: fixed;
