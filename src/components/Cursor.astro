@@ -1,14 +1,15 @@
 ---
 /**
- * Custom cursor, used in two places only (desktop mouse; off for touch and
- * reduced motion). Everywhere else the normal system cursor is used.
+ * Custom cursor (desktop mouse only; off for touch and reduced motion).
  *
- * - Hero, header and mobile menu: a Figma-style multiplayer cursor, a lime
- *   arrow with a "You" tag that trails slightly behind.
- * - Project cards: a lime "View" circle that follows with a soft lag.
+ * - Site-wide: a Figma-style multiplayer cursor, a lime arrow with a "You"
+ *   tag that trails slightly behind.
+ * - Work section: project cards show a lime "View" circle; the rest of the
+ *   section keeps the normal system cursor.
+ * - Form fields always keep the system cursor.
  *
- * The system cursor is hidden only inside those areas, and only while this
- * script runs (html.has-cursor), so without it nothing changes.
+ * The system cursor is hidden only while this script runs (html.has-cursor),
+ * so without it nothing changes.
  */
 ---
 
@@ -76,8 +77,8 @@
     const setState = (target: Element | null) => {
       let state = 'none';
       if (target && !target.closest(FIELD)) {
-        if (target.closest('[data-hero], [data-header], [data-menu]')) state = 'hero';
-        else if (target.closest('.project-card')) state = 'view';
+        if (target.closest('#work')) state = target.closest('.project-card') ? 'view' : 'none';
+        else state = 'arrow';
       }
       if (root.dataset.state === state) return;
       // Entering an area: start the followers at the pointer, no fly-in

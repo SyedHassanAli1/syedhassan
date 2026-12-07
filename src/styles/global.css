@@ -988,7 +988,8 @@
 
 /* ------------------------------------------------------------------
    Custom cursor (Cursor.astro). Only active on html.has-cursor (mouse,
-   no reduced motion), and only in the hero, header and project cards.
+   no reduced motion): the Figma arrow site-wide, the View circle on
+   project cards, and the system cursor in the rest of Work and in fields.
 ------------------------------------------------------------------- */
 .cursor {
   display: none;
@@ -996,12 +997,19 @@
 html.has-cursor .cursor {
   display: block;
 }
-html.has-cursor :is([data-hero], [data-header], [data-menu], .project-card),
-html.has-cursor :is([data-hero], [data-header], [data-menu], .project-card) * {
+html.has-cursor,
+html.has-cursor * {
   cursor: none !important;
 }
-html.has-cursor :is(input, textarea, select, [contenteditable='true']) {
+/* (cursor is inherited, so these set values explicitly rather than revert) */
+html.has-cursor :is(#work, #work *, input, textarea, select, [contenteditable='true']) {
   cursor: auto !important;
+}
+html.has-cursor #work :is(a, button, [role='button'], summary, label) {
+  cursor: pointer !important;
+}
+html.has-cursor #work :is(.project-card, .project-card *) {
+  cursor: none !important;
 }
 .cursor > * {
   position: fixed;
@@ -1041,7 +1049,7 @@ html.has-cursor :is(input, textarea, select, [contenteditable='true']) {
   scale: 0.9;
 }
 
-/* Figma-style multiplayer cursor (hero, header, mobile menu) */
+/* Figma-style multiplayer cursor (everywhere but the Work section) */
 .cursor__fig {
   translate: -2px -1.5px; /* puts the arrow's tip on the pointer */
   transition: opacity 0.2s var(--ease-out-quart);
@@ -1067,8 +1075,8 @@ html.has-cursor :is(input, textarea, select, [contenteditable='true']) {
   box-shadow: 0 4px 12px -4px rgb(0 0 0 / 0.3);
   transition: opacity 0.2s var(--ease-out-quart);
 }
-.cursor.is-visible[data-state='hero'] .cursor__fig,
-.cursor.is-visible[data-state='hero'] .cursor__tag {
+.cursor.is-visible[data-state='arrow'] .cursor__fig,
+.cursor.is-visible[data-state='arrow'] .cursor__tag {
   opacity: 1;
 }
 
