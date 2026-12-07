@@ -750,18 +750,26 @@
   transition: opacity 0.22s var(--ease-out-quart);
 }
 
+/* The highlighted line sits a little lower so the box clears the first
+   line's descenders, with room inside its mask so the corners aren't clipped */
+.mask-line--mark {
+  padding-block: 0.12em 0.2em;
+  margin-block: 0.06em -0.2em;
+}
 .hero-mark {
   position: relative;
   isolation: isolate;
-  margin-right: 0.14em; /* keeps the full stop clear of the highlight */
+  margin-inline: 0.12em 0.16em; /* clears "who" and the full stop */
   animation: mark-text 0.5s var(--ease-out-quart) 1.45s forwards;
 }
 .hero-mark::before {
   content: '';
   position: absolute;
-  inset: 0.1em -0.1em 0.02em;
+  /* Sized to the glyphs (Geist: ascenders ~0.71em, descenders ~0.16em),
+     measured from the inline box (1.005em above / 0.29em below baseline) */
+  inset: 0.17em -0.12em 0.03em;
   z-index: -1;
-  border-radius: 0.2em;
+  border-radius: 0.16em;
   background-color: var(--color-accent);
   transform: scaleX(0);
   transform-origin: left center;
