@@ -41,16 +41,16 @@ export const about = {
   /** Set to an empty array to remove the "Off the clock" row */
   offTheClock: [
     {
-      title: 'Something you love',
-      text: 'A hobby or interest outside of work, in one or two short sentences.',
+      title: 'At the gym',
+      text: 'A good workout is one of my favourite ways to spend an hour.',
     },
     {
-      title: 'A habit or ritual',
-      text: 'Something you do regularly that says a little about who you are.',
+      title: 'New places, new food',
+      text: 'I love exploring somewhere new. My first question is usually ‘What should I eat here?’',
     },
     {
-      title: 'A fun fact',
-      text: 'One small, memorable detail people usually enjoy hearing.',
+      title: 'People and ideas',
+      text: 'I like meeting creative people, hearing what they’re working on, and trying little experiments when a piece of research catches my eye.',
     },
   ] satisfies OffTheClockItem[],
 };
