@@ -330,6 +330,30 @@
   transform: none;
 }
 
+/* Off-the-clock icons — pop-in on reveal */
+.js [data-reveal] .otc-icon {
+  opacity: 0;
+  transform: scale(0.4) rotate(-12deg);
+  transition:
+    opacity 0.6s var(--ease-out-expo),
+    transform 0.7s var(--ease-out-expo);
+}
+.js [data-reveal].is-revealed .otc-icon {
+  opacity: 1;
+  transform: scale(1) rotate(0deg);
+}
+.js [data-reveal].is-revealed li:nth-child(1) .otc-icon { transition-delay: 100ms; }
+.js [data-reveal].is-revealed li:nth-child(2) .otc-icon { transition-delay: 250ms; }
+.js [data-reveal].is-revealed li:nth-child(3) .otc-icon { transition-delay: 400ms; }
+
+/* Gentle float on hover */
+.otc-icon {
+  transition: transform 0.4s var(--ease-out-expo);
+}
+.group:hover .otc-icon {
+  transform: translateY(-3px);
+}
+
 /* ------------------------------------------------------------------
    Project cards
 ------------------------------------------------------------------- */
