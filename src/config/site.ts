@@ -5,8 +5,8 @@
 export const site = {
   name: 'Syed Hassan',
   firstName: 'Hassan',
-  role: 'Senior Product Designer & Front-end Engineer',
-  tagline: 'Product Designer & Engineer',
+  role: 'Senior Product Designer & Front-end Developer',
+  tagline: 'Product Designer & Developer',
   location: 'Dubai, UAE',
   timeZone: 'Asia/Dubai',
   timeZoneLabel: 'GST',
@@ -15,7 +15,7 @@ export const site = {
   resume: '/resume.pdf', // TODO: add resume.pdf to /public
   availability: 'Open to senior product design roles',
   description:
-    'Syed Hassan is a senior product designer and front-end engineer in Dubai, designing AI-first product experiences and building them in code.',
+    'Syed Hassan is a senior product designer and front-end developer in Dubai, designing digital products and building them in code.',
   responseNote: 'I usually reply within a day.',
   sourceUrl: 'https://github.com/SyedHassanAli1/syedhassan',
   social: {
@@ -33,6 +33,6 @@ export const nav = [
 
 export const disciplines = [
   { index: '01', label: 'Product design' },
-  { index: '02', label: 'Front-end engineering' },
-  { index: '03', label: 'AI interfaces' },
+  { index: '02', label: 'Front-end development' },
+  { index: '03', label: 'Design systems' },
 ] as const;

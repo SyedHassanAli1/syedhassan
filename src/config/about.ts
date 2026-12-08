@@ -22,16 +22,16 @@ export const about = {
 
   /** Two short paragraphs: they sit beside the portrait, so keep them brief */
   bio: [
-    'Placeholder bio, first paragraph. Where you started, what pulled you into product design, and how working in both design and front-end code shapes the way you work.',
-    'Second paragraph. The products and problems you do your best work on, and how you like to work day to day: close to engineers, prototyping early, caring about the last 10%.',
+    'I started in web design and front-end development, then moved into product design as I realised I wanted more say in what gets built, not just how it looks. Working across both disciplines means I think in components and constraints from the start — I know what's easy to build, what's expensive, and where the trade-offs are.',
+    'Most of my work has been on government and enterprise platforms in the UAE and Qatar — complex systems with real users who need things to just work. I use AI tools throughout my design process, from research and ideation to generating concepts and exploring variations quickly. I like working close to engineers, prototyping early, and sweating the details that make an interface feel right.',
   ],
 
   facts: [
     { label: 'Based in', value: 'Dubai, UAE' },
     { label: 'Experience', value: '5+ years' },
-    { label: 'Currently', value: 'Role at Company' },
-    { label: 'Focus', value: 'AI interfaces, design systems' },
-    { label: 'Education', value: 'Degree, University' },
+    { label: 'Currently', value: 'Experience Design Analyst at ADRES' },
+    { label: 'Focus', value: 'Product design, design systems' },
+    { label: 'Education', value: 'BSCS, SZABIST' },
     { label: 'Open to', value: 'Senior product design roles' },
   ] satisfies Fact[],
 
