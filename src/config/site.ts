@@ -4,18 +4,25 @@
  */
 export const site = {
   name: 'Syed Hassan',
+  /** Full name: used only in structured data so searches for it still find this site */
+  fullName: 'Syed Hassan Ali',
   firstName: 'Hassan',
-  role: 'Senior Product Designer & Front-end Engineer',
+  /** Search-facing role, used in the homepage title and social preview */
+  seoRole: 'Design Engineer, Product, UI/UX & AI Designer',
+  seoTitle: 'Syed Hassan | Design Engineer · Product, UI/UX & AI Design',
+  seoDescription:
+    'Explore Syed Hassan’s product design and UI/UX portfolio, including design systems, front-end engineering, and interfaces for AI-powered products.',
+  role: 'Product Designer & Front-end Engineer',
   tagline: 'Product Designer & Engineer',
   location: 'Dubai, UAE',
   timeZone: 'Asia/Dubai',
   timeZoneLabel: 'GST',
   url: 'https://syedhassann.com',
   email: 'hello@syedhassann.com', // TODO: replace with your real email
-  resume: '/resume.pdf', // TODO: add resume.pdf to /public
-  availability: 'Open to senior product design roles',
+  resume: 'https://drive.google.com/file/d/1KHgVhYVvKYIcviC5bMULfBHzwLYEoU6y/view?usp=sharing',
+  availability: 'Open to UI/UX & Product Design Roles',
   description:
-    'Syed Hassan is a senior product designer and front-end engineer in Dubai, designing AI-first product experiences and building them in code.',
+    'Syed Hassan is a product designer and front-end engineer in Dubai. His work spans UI/UX and AI-first experiences, from the first prototype to the shipped interface.',
   responseNote: 'I usually reply within a day.',
   sourceUrl: 'https://github.com/SyedHassanAli1/syedhassan',
   social: {
@@ -32,7 +39,8 @@ export const nav = [
 ] as const;
 
 export const disciplines = [
-  { index: '01', label: 'Product design' },
+  { index: '01', label: 'UI/UX & product design' },
   { index: '02', label: 'Front-end engineering' },
   { index: '03', label: 'AI interfaces' },
+  { index: '04', label: 'Design systems' },
 ] as const;

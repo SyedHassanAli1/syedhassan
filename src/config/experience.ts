@@ -28,7 +28,7 @@ export interface OrganisationGroup {
 }
 
 export const experience = {
-  summary: ['5+ years in product design & front-end', 'UAE & Qatar', 'Government & enterprise platforms'],
+  summary: ['5+ years in product design & front-end development', 'UAE & Qatar', 'Government & enterprise platforms'],
 
   entries: [
     {

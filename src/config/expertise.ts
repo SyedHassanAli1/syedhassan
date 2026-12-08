@@ -23,7 +23,7 @@ export const expertise = {
       title: 'Design engineering',
       description:
         'Designing in the medium. I build production front-ends, so what ships matches what was designed, down to the interaction.',
-      tools: ['HTML & CSS', 'TypeScript', 'React', 'Tailwind'],
+      tools: ['HTML & CSS', 'JavaScript, TypeScript', 'Angular, React', 'Tailwind, Sass'],
     },
     {
       title: 'AI interfaces',
@@ -36,6 +36,18 @@ export const expertise = {
       description:
         'Tokens, components and documentation that keep products consistent as they grow and let teams ship faster.',
       tools: ['Tokens', 'Components', 'Accessibility'],
+    },
+    {
+      title: 'UI/UX & interaction design',
+      description:
+        'I turn complex workflows into screens that are easy to navigate, with clear layouts and feedback that helps people know what to do next.',
+      tools: ['Information architecture', 'Visual hierarchy', 'Interaction design'],
+    },
+    {
+      title: 'UX research & usability testing',
+      description:
+        'I map user journeys, review existing interfaces, and test prototypes to understand where people get stuck and which changes will help.',
+      tools: ['Journey mapping', 'UX audits', 'Usability testing'],
     },
   ] satisfies ExpertiseTheme[],
 };

@@ -7,7 +7,7 @@ role: Senior Product Designer
 year: '2025'
 disciplines: [Product design, Mobile]
 cover: ../../assets/projects/placeholder-02.svg
-coverAlt: Placeholder mobile app screens
+coverAlt: "Three phone screens fanned out: an account overview with a summary card, a searchable list, and a bar chart of activity"
 screens:
   device: phone
   images:
