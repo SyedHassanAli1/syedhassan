@@ -5,7 +5,8 @@
  * - Site-wide: a Figma-style multiplayer cursor, a lime arrow with a "You"
  *   tag that trails slightly behind.
  * - Project cards: a lime "View" circle instead.
- * - Form fields always keep the system cursor.
+ * - Body text and form fields keep the system cursor, so selecting text
+ *   shows the usual text cursor (and system cursor settings still apply).
  *
  * The system cursor is hidden only while this script runs (html.has-cursor),
  * so without it nothing changes.
@@ -37,6 +38,9 @@
     document.documentElement.classList.add('has-cursor');
 
     const FIELD = 'input, textarea, select, [contenteditable="true"]';
+    // Body copy: keep the system text cursor (headings keep the arrow)
+    const TEXT = 'p, li, dd, dt, blockquote, figcaption, pre, td, th';
+    const ACTION = 'a, button, [role="button"], [role="tab"], summary, label';
 
     // Pointer, plus the two eased followers (ring, tag)
     const pointer = { x: -100, y: -100 };
@@ -76,7 +80,9 @@
     const setState = (target: Element | null) => {
       let state = 'none';
       if (target && !target.closest(FIELD)) {
-        state = target.closest('.project-card') ? 'view' : 'arrow';
+        if (target.closest('.project-card')) state = 'view';
+        else if (target.closest(TEXT) && target.closest('main, footer') && !target.closest(ACTION)) state = 'none';
+        else state = 'arrow';
       }
       if (root.dataset.state === state) return;
       // Entering an area: start the followers at the pointer, no fly-in

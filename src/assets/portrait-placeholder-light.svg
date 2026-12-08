@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" width="800" height="1000">
+  <defs>
+    <pattern id="p" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#0000000f"/>
+    </pattern>
+  </defs>
+  <rect width="800" height="1000" fill="#ecebe6"/>
+  <rect width="800" height="1000" fill="url(#p)"/>
+  <circle cx="400" cy="400" r="128" fill="#dedcd5"/>
+  <path d="M152 1000c0-160 111-268 248-268s248 108 248 268z" fill="#dedcd5"/>
+  <text x="48" y="952" fill="#72706a" font-family="ui-monospace, Menlo, monospace" font-size="20" letter-spacing="1.5">PORTRAIT PLACEHOLDER · 4:5</text>
+</svg>

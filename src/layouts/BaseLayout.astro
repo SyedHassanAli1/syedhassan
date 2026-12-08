@@ -4,6 +4,8 @@ import '@fontsource-variable/geist-mono';
 import '../styles/global.css';
 import { site } from '../config/site';
 import Cursor from '../components/Cursor.astro';
+// Preloaded so headings render in Geist from the first paint (same hashed file the CSS uses)
+import geistLatin from '@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url';
 
 interface Props {
   title?: string;
