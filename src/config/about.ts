@@ -32,7 +32,7 @@ export const about = {
     { label: 'Currently', value: 'Experience Design Analyst at ADRES' },
     { label: 'Focus', value: 'Product design, design systems' },
     { label: 'Education', value: 'BSCS, SZABIST' },
-    { label: 'Open to', value: 'Senior product design roles' },
+    { label: 'Open to', value: 'UI/UX & product design roles' },
   ] satisfies Fact[],
 
   showPortrait: true,
