@@ -19,7 +19,7 @@ export const site = {
   timeZoneLabel: 'GST',
   url: 'https://syedhassann.com',
   email: 'hello@syedhassann.com', // TODO: replace with your real email
-  resume: '/resume.pdf', // TODO: add resume.pdf to /public
+  resume: 'https://drive.google.com/file/d/1KHgVhYVvKYIcviC5bMULfBHzwLYEoU6y/view?usp=sharing',
   availability: 'Open to UI/UX & Product Design Roles',
   description:
     'Syed Hassan is a product designer and front-end engineer in Dubai. His work spans UI/UX and AI-first experiences, from the first prototype to the shipped interface.',
