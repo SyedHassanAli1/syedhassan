@@ -13,9 +13,9 @@ export const site = {
   url: 'https://syedhassann.com',
   email: 'hello@syedhassann.com', // TODO: replace with your real email
   resume: '/resume.pdf', // TODO: add resume.pdf to /public
-  availability: 'Open to UI/UX & product design roles',
+  availability: 'Open to UI/UX & Product Design Roles',
   description:
-    'Syed Hassan is a UI/UX and product designer and front-end engineer in Dubai, designing digital products and AI-powered experiences and building them in code.',
+    'Syed Hassan is a product designer and front-end engineer in Dubai. His work spans UI/UX and AI-first experiences, from the first prototype to the shipped interface.',
   responseNote: 'I usually reply within a day.',
   sourceUrl: 'https://github.com/SyedHassanAli1/syedhassan',
   social: {
@@ -32,7 +32,7 @@ export const nav = [
 ] as const;
 
 export const disciplines = [
-  { index: '01', label: 'UI/UX & Product design' },
+  { index: '01', label: 'UI/UX & product design' },
   { index: '02', label: 'Front-end engineering' },
   { index: '03', label: 'AI interfaces' },
   { index: '04', label: 'Design systems' },

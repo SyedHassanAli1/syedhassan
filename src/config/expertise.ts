@@ -38,16 +38,16 @@ export const expertise = {
       tools: ['Tokens', 'Components', 'Accessibility'],
     },
     {
-      title: 'UI/UX design',
+      title: 'UI/UX & interaction design',
       description:
-        'User-centred interfaces grounded in research: wireframes, interaction patterns and usability testing that make complex workflows feel simple.',
-      tools: ['User research', 'Wireframing', 'Interaction design', 'Usability testing'],
+        'I turn complex workflows into screens that are easy to navigate, with clear layouts and feedback that helps people know what to do next.',
+      tools: ['Information architecture', 'Visual hierarchy', 'Interaction design'],
     },
     {
-      title: 'Responsive & cross-platform',
+      title: 'UX research & usability testing',
       description:
-        'Layouts and interfaces that work across screen sizes and devices, from mobile-first government portals to complex desktop dashboards.',
-      tools: ['Mobile-first', 'Adaptive layouts', 'Cross-browser', 'Performance'],
+        'I map user journeys, review existing interfaces, and test prototypes to understand where people get stuck and which changes will help.',
+      tools: ['Journey mapping', 'UX audits', 'Usability testing'],
     },
   ] satisfies ExpertiseTheme[],
 };
