@@ -125,14 +125,9 @@ const realPortrait = Object.values(portraitFiles)[0]?.default;
                     </svg>
                   )}
                 </div>
-                <div class="grid grid-cols-[2.25rem_1fr] items-baseline md:grid-cols-[2.5rem_1fr]">
-                  <span class="font-mono text-[11px] text-subtle" aria-hidden="true">
-                    {String(i + 1).padStart(2, '0')}
-                  </span>
-                  <div>
-                    <p class="text-[17px] font-medium tracking-[-0.015em] text-fg">{item.title}</p>
-                    <p class="mt-2 max-w-[34ch] text-[15px] leading-[1.6] text-muted">{item.text}</p>
-                  </div>
+                <div>
+                  <p class="text-[17px] font-medium tracking-[-0.015em] text-fg">{item.title}</p>
+                  <p class="mt-2 max-w-[34ch] text-[15px] leading-[1.6] text-muted">{item.text}</p>
                 </div>
               </li>
             ))}
