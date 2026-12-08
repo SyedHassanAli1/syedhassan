@@ -8,8 +8,8 @@ export const site = {
   fullName: 'Syed Hassan Ali',
   firstName: 'Hassan',
   /** Search-facing role, used in the homepage title and social preview */
-  seoRole: 'UI/UX & Product Designer, Design Engineer',
-  seoTitle: 'Syed Hassan | UI/UX & Product Designer | Design Engineer',
+  seoRole: 'Design Engineer, Product, UI/UX & AI Designer',
+  seoTitle: 'Syed Hassan | Design Engineer · Product, UI/UX & AI Design',
   seoDescription:
     'Explore Syed Hassan’s product design and UI/UX portfolio, including design systems, front-end engineering, and interfaces for AI-powered products.',
   role: 'Product Designer & Front-end Engineer',
