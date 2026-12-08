@@ -7,7 +7,7 @@ role: Product Designer & Engineer
 year: '2024'
 disciplines: [AI interfaces, Front-end]
 cover: ../../assets/projects/placeholder-03.svg
-coverAlt: Placeholder AI document workspace
+coverAlt: "Two layered desktop screens: a record detail view with a highlighted suggestion panel, over a data table"
 screens:
   device: desktop
   images:

@@ -4,7 +4,14 @@
  */
 export const site = {
   name: 'Syed Hassan',
+  /** Full name: used only in structured data so searches for it still find this site */
+  fullName: 'Syed Hassan Ali',
   firstName: 'Hassan',
+  /** Search-facing role, used in the homepage title and social preview */
+  seoRole: 'Product Designer & UI/UX Designer',
+  seoTitle: 'Syed Hassan | Product Designer & UI/UX Designer',
+  seoDescription:
+    'Explore Syed Hassan’s product design and UI/UX portfolio, including design systems, front-end engineering, and interfaces for AI-powered products.',
   role: 'Product Designer & Front-end Engineer',
   tagline: 'Product Designer & Engineer',
   location: 'Dubai, UAE',

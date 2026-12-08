@@ -7,7 +7,7 @@ role: Design Engineer
 year: '2024'
 disciplines: [Design system, Front-end]
 cover: ../../assets/projects/placeholder-04.svg
-coverAlt: Placeholder component library overview
+coverAlt: "Three layered desktop screens: a filterable data table with status tags, a dashboard with a trend chart, and a record detail view"
 screens:
   device: desktop
   images:

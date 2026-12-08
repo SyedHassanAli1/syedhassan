@@ -52,6 +52,7 @@ const details = caseStudy
 <BaseLayout
   title={`${title} — ${site.name}`}
   description={caseStudy ? caseStudy.headline : summary}
+  noindex={!caseStudy || caseStudy.sample}
 >
   <Header />
   <main id="main" class="pt-[72px]">

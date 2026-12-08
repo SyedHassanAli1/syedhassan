@@ -8,10 +8,22 @@ import Cursor from '../components/Cursor.astro';
 interface Props {
   title?: string;
   description?: string;
+  /** Keep placeholder and sample pages out of search results */
+  noindex?: boolean;
+  /** JSON-LD object(s) describing the page for search engines */
+  structuredData?: Record<string, unknown> | Record<string, unknown>[];
 }
 
-const { title = `${site.name} — ${site.role}`, description = site.description } = Astro.props;
-const canonical = new URL(Astro.url.pathname, Astro.site ?? site.url);
+const {
+  title = `${site.name} — ${site.role}`,
+  description = site.description,
+  noindex = false,
+  structuredData,
+} = Astro.props;
+const base = Astro.site ?? site.url;
+const canonical = new URL(Astro.url.pathname, base);
+const ogImage = new URL('/og-image.png', base);
+const ogImageAlt = `${site.name}, ${site.seoRole}`;
 ---
 
 <!doctype html>
@@ -22,14 +34,32 @@ const canonical = new URL(Astro.url.pathname, Astro.site ?? site.url);
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex, follow" />}
+    <meta name="author" content={site.name} />
     <meta name="theme-color" content="#0b0b0a" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="sitemap" type="application/xml" href="/sitemap.xml" />
 
     <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:locale" content="en_US" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={ogImageAlt} />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+    <meta name="twitter:image:alt" content={ogImageAlt} />
+    {
+      structuredData && (
+        <script type="application/ld+json" is:inline set:html={JSON.stringify(structuredData)} />
+      )
+    }
 
     <!--
       Runs before first paint: marks JS as available (scroll reveals) and sets
