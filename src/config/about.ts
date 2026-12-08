@@ -22,7 +22,7 @@ export const about = {
 
   /** Two short paragraphs: they sit beside the portrait, so keep them brief */
   bio: [
-    'I started in web design and front-end development, then moved into product design as I realised I wanted more say in what gets built, not just how it looks. Working across both disciplines means I think in components and constraints from the start — I know what's easy to build, what's expensive, and where the trade-offs are.',
+    'I started in web design and front-end development, then moved into product design as I realised I wanted more say in what gets built, not just how it looks. Working across both disciplines means I think in components and constraints from the start — I know what is easy to build, what is expensive, and where the trade-offs are.',
     'Most of my work has been on government and enterprise platforms in the UAE and Qatar — complex systems with real users who need things to just work. I use AI tools throughout my design process, from research and ideation to generating concepts and exploring variations quickly. I like working close to engineers, prototyping early, and sweating the details that make an interface feel right.',
   ],
 
