@@ -151,7 +151,7 @@ import { site, disciplines } from '../config/site';
     text.split('|').forEach((part, p) => {
       if (p > 0) {
         const br = document.createElement('br');
-        br.className = 'sm:hidden';
+        br.className = 'hidden';
         role.append(br);
       }
       for (const ch of part) {
