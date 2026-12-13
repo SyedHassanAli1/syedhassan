@@ -4,6 +4,7 @@ import '@fontsource-variable/geist-mono';
 import '../styles/global.css';
 import { site } from '../config/site';
 import Cursor from '../components/Cursor.astro';
+import WhatsAppButton from '../components/WhatsAppButton.astro';
 // Preloaded so headings render in Geist from the first paint (same hashed file the CSS uses)
 import geistLatin from '@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url';
 
@@ -113,6 +114,7 @@ const ogImageAlt = `${site.name}, ${site.seoRole}`;
         items.forEach((el) => observer.observe(el));
       }
     </script>
+    <WhatsAppButton />
     <Cursor />
   </body>
 </html>
