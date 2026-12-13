@@ -120,7 +120,7 @@ import { site, disciplines } from '../config/site';
   const hero = document.querySelector<HTMLElement>('[data-hero]');
 
   /* ---------------------------------------------------------------
-     Rotating role: plays through once, then settles on the main title.
+     Rotating role: loops continuously through all titles.
      "|" marks the line break used on phones.
   ---------------------------------------------------------------- */
   const role = document.querySelector<HTMLElement>('[data-hero-role]');
@@ -187,10 +187,12 @@ import { site, disciplines } from '../config/site';
   if (role && !reduceMotion.matches) {
     (async () => {
       await wait(FIRST_HOLD);
-      for (const index of sequence) {
-        await whenVisible();
-        await swap(ROLES[index]);
-        if (index !== 0) await wait(HOLD);
+      while (true) {
+        for (const index of sequence) {
+          await whenVisible();
+          await swap(ROLES[index]);
+          await wait(HOLD);
+        }
       }
     })();
   }
