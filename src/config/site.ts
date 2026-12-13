@@ -8,12 +8,12 @@ export const site = {
   fullName: 'Syed Hassan Ali',
   firstName: 'Hassan',
   /** Search-facing role, used in the homepage title and social preview */
-  seoRole: 'Design Engineer, Product, UI/UX & AI Designer',
-  seoTitle: 'Syed Hassan | Design Engineer · Product, UI/UX & AI Design',
+  seoRole: 'Design Engineer · AI, Product & UI/UX Designer',
+  seoTitle: 'Syed Hassan | Design Engineer · AI, Product & UI/UX Design',
   seoDescription:
     'Explore Syed Hassan’s product design and UI/UX portfolio, including design systems, front-end engineering, and interfaces for AI-powered products.',
-  role: 'Product Designer & Front-end Engineer',
-  tagline: 'Product Designer & Engineer',
+  role: 'Design Engineer & Product Designer',
+  tagline: 'Design Engineer',
   location: 'Dubai, UAE',
   timeZone: 'Asia/Dubai',
   timeZoneLabel: 'GST',
@@ -22,7 +22,7 @@ export const site = {
   resume: 'https://drive.google.com/file/d/1KHgVhYVvKYIcviC5bMULfBHzwLYEoU6y/view?usp=sharing',
   availability: 'Open to UI/UX & Product Design Roles',
   description:
-    'Syed Hassan is a product designer and front-end engineer in Dubai. His work spans UI/UX and AI-first experiences, from the first prototype to the shipped interface.',
+    'Syed Hassan is a design engineer and product designer in Dubai. His work spans UI/UX, AI-first experiences and front-end code — from the first prototype to the shipped interface.',
   responseNote: 'I usually reply within a day.',
   sourceUrl: 'https://github.com/SyedHassanAli1/syedhassan',
   social: {
