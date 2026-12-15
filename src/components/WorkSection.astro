@@ -89,9 +89,11 @@ if (isEmpty && import.meta.env.PROD) {
       )
     }
 
-    <style>
+    <style is:global>
       /* Mobile only: collapse case studies to the first two until expanded.
-         Targets the grid's own children — no wrappers, no layout changes. */
+         Targets the grid's own children — no wrappers, no layout changes.
+         is:global so the rule reaches the ProjectCard children (which carry
+         a different Astro scope marker); scoped to the unique #work-grid id. */
       @media (max-width: 767px) {
         #work-grid.is-collapsed > :nth-child(n + 3) {
           display: none;
