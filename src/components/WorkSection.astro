@@ -66,13 +66,54 @@ if (isEmpty && import.meta.env.PROD) {
           </p>
         </div>
       ) : (
-        <div class="mt-14 grid grid-cols-1 gap-5 md:mt-16 md:grid-cols-2 lg:mt-20 lg:gap-6">
+        <div id="work-grid" class="mt-14 grid grid-cols-1 gap-5 md:mt-16 md:grid-cols-2 lg:mt-20 lg:gap-6">
           {projects.map((project, i) => (
             <ProjectCard project={project} index={i} revealDelay={delays[i]} />
           ))}
         </div>
       )
     }
+
+    {
+      !isEmpty && projects.length > 2 && (
+        <div id="work-more" class="mt-8 flex justify-center md:hidden">
+          <button
+            type="button"
+            id="work-more-btn"
+            class="inline-flex items-center gap-2 rounded-full border border-line px-5 py-2.5 text-[14px] font-medium text-fg"
+          >
+            <span id="work-more-label">Show more</span>
+            <Icon name="arrow-down" size={14} />
+          </button>
+        </div>
+      )
+    }
+
+    <style>
+      /* Mobile only: collapse case studies to the first two until expanded.
+         Targets the grid's own children — no wrappers, no layout changes. */
+      @media (max-width: 767px) {
+        #work-grid.is-collapsed > :nth-child(n + 3) {
+          display: none;
+        }
+      }
+    </style>
+
+    <script>
+      const grid = document.getElementById('work-grid');
+      const wrap = document.getElementById('work-more');
+      const btn = document.getElementById('work-more-btn');
+      const label = document.getElementById('work-more-label');
+
+      if (grid && btn && label) {
+        // Collapse only via JS, so no-JS visitors still see every project.
+        grid.classList.add('is-collapsed');
+        btn.addEventListener('click', () => {
+          const collapsed = grid.classList.toggle('is-collapsed');
+          label.textContent = collapsed ? 'Show more' : 'Show less';
+        });
+      }
+    </script>
 
     <div
       class="mt-14 flex flex-col gap-4 border-t border-line pt-8 sm:flex-row sm:items-center sm:justify-between md:mt-16"
