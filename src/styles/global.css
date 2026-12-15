@@ -885,13 +885,54 @@
    another when the card reveals, then spread apart on hover.
 ------------------------------------------------------------------- */
 .stage {
+  /* 3D depth: --px / --py (-1..1) are set from the pointer in CardStage.
+     At rest both are 0, so the screens sit exactly where they always have. */
+  --px: 0;
+  --py: 0;
+  --tilt-x: 0deg;
+  --lift: 1;
   background-image: radial-gradient(circle, var(--color-line) 1px, transparent 1.4px);
   background-size: 22px 22px;
+  transform-origin: 50% 60%;
+  transform: perspective(1400px) rotateX(calc(var(--tilt-x) + var(--py) * -3deg))
+    rotateY(calc(var(--px) * 4deg)) scale(var(--lift));
+  transition: transform 1.2s var(--ease-out-expo);
 }
+/* Scroll-in: the screens arrive tilted back, then settle flat */
+.js .project-card[data-reveal] .stage {
+  --tilt-x: 14deg;
+  --lift: 0.94;
+}
+.js .project-card[data-reveal].is-revealed .stage {
+  --tilt-x: 0deg;
+  --lift: 1;
+}
+/* A faint lime light that follows the pointer across the screens */
+.stage::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  background: radial-gradient(
+    420px circle at calc(50% + var(--px) * 50%) calc(50% + var(--py) * 50%),
+    color-mix(in oklab, var(--color-accent) 9%, transparent),
+    transparent 70%
+  );
+  opacity: 0;
+  transition: opacity 0.6s var(--ease-out-expo);
+}
+.stage.is-tracking::after {
+  opacity: 1;
+}
+
 .stage__layer {
   position: absolute;
   display: block;
   max-width: none;
+  /* Parallax: front screens travel further than back ones */
+  --mx: calc(var(--px) * var(--d, 0px));
+  --my: calc(var(--py) * var(--d, 0px));
   box-shadow:
     0 0 0 1px rgb(0 0 0 / 0.08),
     0 28px 56px -20px rgb(0 0 0 / 0.55);
@@ -919,18 +960,22 @@
   width: 74%;
   height: auto;
   border-radius: 1.1% / 1.8%;
+  transform: translate3d(var(--mx), var(--my), 0);
 }
 .stage--desktop [data-slot='0'] {
+  --d: 18px;
   left: 20%;
   top: 25%;
   z-index: 3;
 }
 .stage--desktop [data-slot='1'] {
+  --d: 10px;
   left: 11%;
   top: 15%;
   z-index: 2;
 }
 .stage--desktop [data-slot='2'] {
+  --d: 4px;
   left: 2%;
   top: 5%;
   z-index: 1;
@@ -946,37 +991,63 @@
   transform-origin: 50% 100%;
 }
 .stage--phone [data-slot='center'] {
+  --d: 16px;
   z-index: 3;
-  transform: translateX(-50%);
+  transform: translateX(-50%) translateY(0) translate(var(--mx), var(--my));
 }
 .stage--phone [data-slot='left'] {
+  --d: 8px;
   z-index: 2;
-  transform: translateX(-122%) scale(0.88);
+  transform: translateX(-122%) translate(var(--mx), var(--my)) rotate(0deg) scale(0.88);
 }
 .stage--phone [data-slot='right'] {
+  --d: 8px;
   z-index: 1;
-  transform: translateX(22%) scale(0.88);
+  transform: translateX(22%) translate(var(--mx), var(--my)) rotate(0deg) scale(0.88);
 }
 
 @media (hover: hover) {
   .project-card:hover .stage--desktop [data-slot='0'] {
-    transform: translate3d(10px, 8px, 0);
+    transform: translate3d(calc(10px + var(--mx)), calc(8px + var(--my)), 0);
   }
   .project-card:hover .stage--desktop [data-slot='1'] {
-    transform: translate3d(-8px, -8px, 0);
+    transform: translate3d(calc(-8px + var(--mx)), calc(-8px + var(--my)), 0);
   }
   .project-card:hover .stage--desktop [data-slot='2'] {
-    transform: translate3d(-24px, -22px, 0);
+    transform: translate3d(calc(-24px + var(--mx)), calc(-22px + var(--my)), 0);
   }
   .project-card:hover .stage--phone [data-slot='center'] {
-    transform: translateX(-50%) translateY(-10px);
+    transform: translateX(-50%) translateY(-10px) translate(var(--mx), var(--my));
   }
   .project-card:hover .stage--phone [data-slot='left'] {
-    transform: translateX(-134%) rotate(-4deg) scale(0.88);
+    transform: translateX(-134%) translate(var(--mx), var(--my)) rotate(-4deg) scale(0.88);
   }
   .project-card:hover .stage--phone [data-slot='right'] {
-    transform: translateX(34%) rotate(4deg) scale(0.88);
+    transform: translateX(34%) translate(var(--mx), var(--my)) rotate(4deg) scale(0.88);
   }
+}
+
+/* ------------------------------------------------------------------
+   Section headings: letters flip up into place in 3D as they scroll in.
+   Split into letters by BaseLayout (only when JS runs and motion is on).
+------------------------------------------------------------------- */
+.split-word {
+  display: inline-block;
+  white-space: nowrap;
+}
+.js [data-split] .split-char {
+  display: inline-block;
+  opacity: 0;
+  transform: perspective(700px) rotateX(-88deg) translateY(0.12em);
+  transform-origin: 50% 100%;
+  transition:
+    transform 1.1s var(--ease-out-expo),
+    opacity 0.6s var(--ease-out-expo);
+  transition-delay: calc(var(--ci, 0) * 32ms + var(--reveal-delay, 0ms));
+}
+.js [data-split].is-revealed .split-char {
+  opacity: 1;
+  transform: none;
 }
 
 /* ------------------------------------------------------------------
@@ -1158,6 +1229,21 @@ html.has-cursor .project-card :is(p, li, dd, dt) * {
   .js .project-card[data-reveal] .stage__layer {
     translate: none;
     opacity: 1;
+  }
+  .stage,
+  .js .project-card[data-reveal] .stage {
+    --tilt-x: 0deg;
+    --lift: 1;
+    transform: none;
+    transition: none;
+  }
+  .stage::after {
+    display: none;
+  }
+  .js [data-split] .split-char {
+    opacity: 1;
+    transform: none;
+    transition: none;
   }
   .btn-primary::after {
     display: none;
