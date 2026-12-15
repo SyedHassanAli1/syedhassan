@@ -1028,6 +1028,54 @@
 }
 
 /* ------------------------------------------------------------------
+   Hero 3D dot surface (canvas, script in Hero). When it is running it
+   replaces the CSS dot grid and cursor glow, drawing the same dots.
+------------------------------------------------------------------- */
+.hero-canvas__terrain {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: none;
+}
+.hero-canvas.has-terrain .hero-canvas__terrain {
+  display: block;
+}
+.hero-canvas.has-terrain .hero-canvas__grid,
+.hero-canvas.has-terrain .hero-canvas__glow {
+  display: none;
+}
+
+/* ------------------------------------------------------------------
+   Contact email: on hover the letters ripple through in 3D and catch
+   the lime accent as the wave passes (split in ContactSection).
+------------------------------------------------------------------- */
+.contact-email__text.is-split {
+  perspective: 700px;
+}
+.contact-email__char {
+  display: inline-block;
+  transform-origin: 50% 70%;
+}
+@media (hover: hover) {
+  .contact-email:hover .contact-email__char {
+    animation: email-wave 0.9s var(--ease-out-expo) calc(var(--ci, 0) * 22ms) both;
+  }
+}
+@keyframes email-wave {
+  0% {
+    transform: none;
+  }
+  30% {
+    transform: translateY(-0.1em) rotateX(40deg);
+    color: var(--color-accent-ink);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+/* ------------------------------------------------------------------
    Section headings: letters flip up into place in 3D as they scroll in.
    Split into letters by BaseLayout (only when JS runs and motion is on).
 ------------------------------------------------------------------- */
@@ -1244,6 +1292,9 @@ html.has-cursor .project-card :is(p, li, dd, dt) * {
     opacity: 1;
     transform: none;
     transition: none;
+  }
+  .contact-email__char {
+    animation: none !important;
   }
   .btn-primary::after {
     display: none;

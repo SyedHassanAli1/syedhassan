@@ -91,6 +91,44 @@ const links = [
 </section>
 
 <script>
+  // 3D wave on the big email: split it into letters (mouse users only).
+  // The link keeps its accessible name through aria-label.
+  const emailLink = document.querySelector<HTMLAnchorElement>('.contact-email');
+  const emailText = emailLink?.querySelector<HTMLElement>('.contact-email__text');
+  if (
+    emailLink &&
+    emailText &&
+    window.matchMedia('(hover: hover) and (pointer: fine)').matches &&
+    !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  ) {
+    const text = emailText.textContent?.trim() ?? '';
+    emailLink.setAttribute('aria-label', `Email ${text}`);
+    // Measure the kerned width first: separate letters lose kerning and get
+    // slightly wider, so we give that width back through letter-spacing.
+    const measure = () => {
+      const range = document.createRange();
+      range.selectNodeContents(emailText);
+      return [...range.getClientRects()].reduce((sum, r) => sum + r.width, 0);
+    };
+    const before = measure();
+    emailText.textContent = '';
+    [...text].forEach((ch, i) => {
+      const span = document.createElement('span');
+      span.className = 'contact-email__char';
+      span.textContent = ch;
+      span.style.setProperty('--ci', String(i));
+      span.setAttribute('aria-hidden', 'true');
+      emailText.append(span);
+    });
+    emailText.classList.add('is-split');
+    const chars = [...emailText.children] as HTMLElement[];
+    const extra = chars.reduce((sum, c) => sum + c.getBoundingClientRect().width, 0) - before;
+    if (extra > 0.5) {
+      const spacing = parseFloat(getComputedStyle(emailText).letterSpacing) || 0;
+      emailText.style.letterSpacing = `${spacing - extra / text.length}px`;
+    }
+  }
+
   const button = document.querySelector<HTMLButtonElement>('[data-copy-email]');
   const label = button?.querySelector<HTMLElement>('[data-copy-label]');
   const copyIcon = button?.querySelector<HTMLElement>('[data-copy-icon="copy"]');
