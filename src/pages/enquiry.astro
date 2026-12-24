@@ -336,6 +336,7 @@ const description = `Tell ${site.firstName} about your website, product or UI/UX
                 <span data-brief-bar></span>
               </div>
               <p class="mt-2 text-[13px] text-muted" data-brief-count>0 of 3 required answers</p>
+              <p class="brief__missing" data-brief-missing></p>
 
               <dl class="brief__list">
                 <div class="brief__row" data-brief-row="services">
@@ -484,6 +485,29 @@ const description = `Tell ${site.firstName} about your website, product or UI/UX
     border-radius: inherit;
     background: var(--color-accent);
     transition: width 0.5s var(--ease-out-expo);
+  }
+  .brief__missing {
+    margin-top: 0.25rem;
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    color: var(--color-muted);
+  }
+  .brief__missing:empty {
+    display: none;
+  }
+  .brief__missing :global(button) {
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    color: var(--color-fg);
+    text-decoration: underline;
+    text-decoration-color: var(--color-line-strong);
+    text-underline-offset: 3px;
+    cursor: pointer;
+  }
+  .brief__missing :global(button:hover) {
+    text-decoration-color: currentColor;
   }
   .brief__list {
     margin-top: 1.25rem;
@@ -1154,6 +1178,22 @@ const description = `Tell ${site.firstName} about your website, product or UI/UX
     syncChannel();
     syncBudget();
 
+    // Optional single-choice pills (stage, timeline): click the selected one again to clear it.
+    // Native radios can't be unticked, so remember which one was on before each click.
+    const lastPicked = new Map<string, HTMLInputElement | null>();
+    extras.querySelectorAll<HTMLInputElement>('input[type="radio"]').forEach((radio) => {
+      if (radio.checked) lastPicked.set(radio.name, radio);
+      radio.addEventListener('click', () => {
+        if (lastPicked.get(radio.name) === radio) {
+          radio.checked = false;
+          lastPicked.set(radio.name, null);
+          radio.dispatchEvent(new Event('change', { bubbles: true }));
+        } else {
+          lastPicked.set(radio.name, radio);
+        }
+      });
+    });
+
     /* ---------- Live brief (desktop) ---------- */
     const brief = document.querySelector<HTMLElement>('[data-brief]');
     const renderBrief = () => {
@@ -1196,9 +1236,36 @@ const description = `Tell ${site.firstName} about your website, product or UI/UX
       });
 
       // Same checks the form uses, without showing errors
-      const done = [rules.service(), rules.summary(), channel() === 'Email' ? rules.email() : rules.whatsapp()].filter(
-        (message) => !message,
-      ).length;
+      const required = [
+        { ok: !rules.service(), label: 'what you need help with', target: () => services[0] },
+        { ok: !rules.summary(), label: 'your goal', target: () => field('summary') },
+        {
+          ok: !(channel() === 'Email' ? rules.email() : rules.whatsapp()),
+          label: channel() === 'Email' ? 'your email' : 'your WhatsApp number',
+          target: () => field(channel() === 'Email' ? 'email' : 'whatsapp'),
+        },
+      ];
+      const done = required.filter((r) => r.ok).length;
+
+      // Name what's still needed; each item jumps to its question
+      const missing = brief.querySelector<HTMLElement>('[data-brief-missing]')!;
+      missing.textContent = '';
+      const todo = required.filter((r) => !r.ok);
+      if (todo.length) {
+        missing.append('Still needed: ');
+        todo.forEach((r, i) => {
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.textContent = r.label;
+          button.addEventListener('click', () => {
+            const target = r.target();
+            target?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            target?.focus({ preventScroll: true });
+          });
+          missing.append(button);
+          if (i < todo.length - 1) missing.append(i === todo.length - 2 ? ' and ' : ', ');
+        });
+      }
       brief.querySelector<HTMLElement>('[data-brief-bar]')!.style.width = `${(done / 3) * 100}%`;
       brief.querySelector<HTMLElement>('[data-brief-count]')!.textContent =
         done === 3 ? 'All set. Ready to send.' : `${done} of 3 required answers`;
