@@ -49,8 +49,8 @@ const description = `Tell ${site.firstName} about your website, product or UI/UX
 
   <main id="main" tabindex="-1" class="outline-none">
     <div class="container-x py-8 sm:py-14 lg:py-20">
-      <div class="lg:grid lg:grid-cols-[minmax(0,600px)_1fr] lg:gap-20">
-        <div class="mx-auto w-full max-w-[600px] lg:mx-0" data-enquiry>
+      <div class="enquiry-layout">
+        <div class="mx-auto w-full max-w-[600px] lg:mx-0 lg:max-w-[680px]" data-enquiry>
           <!-- Intro: kept short so question 1 is visible on a phone without scrolling -->
           <h1
             class="text-[clamp(2.25rem,7vw,3.5rem)] leading-[1] font-medium tracking-[-0.04em] text-fg"
@@ -91,7 +91,7 @@ const description = `Tell ${site.firstName} about your website, product or UI/UX
             <fieldset class="field" data-field="service" aria-describedby="service-error">
               <legend class="field__label">What do you need help with?</legend>
               <p class="field__help" id="service-help">Choose all that apply.</p>
-              <div class="mt-3 flex flex-wrap gap-2">
+              <div class="service-grid mt-3">
                 {
                   services.map((s) => (
                     <label class="pill pill--check">
@@ -324,30 +324,88 @@ const description = `Tell ${site.firstName} about your website, product or UI/UX
         </div>
 
         <!-- Desktop side note -->
-        <aside class="hidden lg:block" aria-label="Contact details">
-          <div class="sticky top-10 border-l border-line pl-8 text-[14px] leading-[1.6]">
-            <p class="font-mono text-[12px] tracking-[0.08em] text-muted uppercase">Based in</p>
-            <p class="mt-1 text-fg">
-              Dubai, {site.timeZoneLabel} ·{' '}
-              <LocalTime class="tabular-nums" />
-            </p>
+        <!-- Desktop: a live summary of the brief, filled in as the form is answered -->
+        <aside class="hidden lg:block" aria-label="Your brief and contact details">
+          <div class="brief" data-brief>
+            <div class="brief__card">
+              <div class="flex items-center justify-between gap-4">
+                <p class="text-[17px] font-medium tracking-[-0.01em] text-fg">Your brief</p>
+                <p class="brief__status" data-brief-status>Draft</p>
+              </div>
+              <div class="brief__progress" aria-hidden="true">
+                <span data-brief-bar></span>
+              </div>
+              <p class="mt-2 text-[13px] text-muted" data-brief-count>0 of 3 required answers</p>
 
-            <p class="mt-6 font-mono text-[12px] tracking-[0.08em] text-muted uppercase">Response</p>
-            <p class="mt-1 text-fg">Replies within 1 business day</p>
+              <dl class="brief__list">
+                <div class="brief__row" data-brief-row="services">
+                  <dt>Services</dt>
+                  <dd data-empty="Not chosen yet"></dd>
+                </div>
+                <div class="brief__row" data-brief-row="goal">
+                  <dt>Goal</dt>
+                  <dd data-empty="Not written yet"></dd>
+                </div>
+                <div class="brief__row" data-brief-row="reply">
+                  <dt>Reply by</dt>
+                  <dd data-empty="Not added yet"></dd>
+                </div>
+                <div class="brief__row" data-brief-row="name" data-optional hidden>
+                  <dt>Name</dt>
+                  <dd></dd>
+                </div>
+                <div class="brief__row" data-brief-row="stage" data-optional hidden>
+                  <dt>Stage</dt>
+                  <dd></dd>
+                </div>
+                <div class="brief__row" data-brief-row="timeline" data-optional hidden>
+                  <dt>Timeline</dt>
+                  <dd></dd>
+                </div>
+                <div class="brief__row" data-brief-row="budget" data-optional hidden>
+                  <dt>Budget</dt>
+                  <dd></dd>
+                </div>
+                <div class="brief__row" data-brief-row="company" data-optional hidden>
+                  <dt>Company</dt>
+                  <dd></dd>
+                </div>
+                <div class="brief__row" data-brief-row="link" data-optional hidden>
+                  <dt>Link</dt>
+                  <dd></dd>
+                </div>
+              </dl>
+            </div>
 
-            <p class="mt-6 font-mono text-[12px] tracking-[0.08em] text-muted uppercase">Prefer email?</p>
-            <p class="mt-1">
-              <a href={`mailto:${site.email}`} class="link-line text-fg">{site.email}</a>
-            </p>
-            <button
-              type="button"
-              class="mt-3 inline-flex min-h-10 cursor-pointer items-center gap-2 text-[13px] text-muted transition-colors hover:text-fg"
-              data-copy={site.email}
-            >
-              <Icon name="copy" size={14} />
-              <span data-copy-label>Copy email</span>
-            </button>
-            <p class="sr-only" aria-live="polite" data-copy-status></p>
+            <div class="brief__next">
+              <p class="font-mono text-[12px] tracking-[0.08em] text-muted uppercase">What happens next</p>
+              <ol class="brief__steps">
+                <li><span>01</span>You send your brief</li>
+                <li><span>02</span>I reply within 1 business day</li>
+                <li><span>03</span>A short call to understand the details</li>
+                <li><span>04</span>You get a clear proposal and timeline</li>
+              </ol>
+            </div>
+
+            <div class="brief__contact">
+              <p>
+                Dubai, {site.timeZoneLabel} ·{' '}
+                <LocalTime class="tabular-nums" />
+              </p>
+              <p class="mt-1">
+                Prefer email?{' '}
+                <a href={`mailto:${site.email}`} class="link-line text-fg">{site.email}</a>
+              </p>
+              <button
+                type="button"
+                class="mt-2 inline-flex min-h-10 cursor-pointer items-center gap-2 text-[13px] text-muted transition-colors hover:text-fg"
+                data-copy={site.email}
+              >
+                <Icon name="copy" size={14} />
+                <span data-copy-label>Copy email</span>
+              </button>
+              <p class="sr-only" aria-live="polite" data-copy-status></p>
+            </div>
           </div>
         </aside>
       </div>
@@ -356,6 +414,150 @@ const description = `Tell ${site.firstName} about your website, product or UI/UX
 </BaseLayout>
 
 <style>
+  /* Desktop: form on the left, live brief on the right */
+  @media (min-width: 1024px) {
+    .enquiry-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 680px) minmax(340px, 440px);
+      justify-content: space-between;
+      gap: 4rem;
+    }
+  }
+
+  /* Services: tidy two-column grid from small screens up */
+  .service-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  @media (min-width: 640px) {
+    .service-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .service-grid .pill {
+      width: 100%;
+    }
+  }
+
+  /* Live brief card */
+  .brief {
+    position: sticky;
+    top: 2.5rem;
+  }
+  .brief__card {
+    padding: 1.5rem;
+    border: 1px solid var(--color-line);
+    border-radius: 20px;
+    background: var(--color-raised);
+  }
+  .brief__status {
+    padding: 0.25rem 0.625rem;
+    border: 1px solid var(--color-line);
+    border-radius: 999px;
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-muted);
+    transition:
+      background-color 0.3s var(--ease-out-quart),
+      color 0.3s var(--ease-out-quart),
+      border-color 0.3s var(--ease-out-quart);
+  }
+  .brief.is-ready .brief__status {
+    border-color: var(--color-accent);
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+  }
+  .brief__progress {
+    height: 4px;
+    margin-top: 1.25rem;
+    border-radius: 999px;
+    background: var(--color-line);
+    overflow: hidden;
+  }
+  .brief__progress span {
+    display: block;
+    width: 0;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--color-accent);
+    transition: width 0.5s var(--ease-out-expo);
+  }
+  .brief__list {
+    margin-top: 1.25rem;
+    border-top: 1px solid var(--color-line);
+  }
+  .brief__row {
+    display: grid;
+    grid-template-columns: 5.5rem 1fr;
+    gap: 1rem;
+    padding: 0.75rem 0;
+    border-bottom: 1px solid var(--color-line);
+    font-size: 0.875rem;
+    line-height: 1.5;
+  }
+  .brief__row:last-child {
+    border-bottom: 0;
+    padding-bottom: 0;
+  }
+  .brief__row:not([hidden]) {
+    animation: field-in 0.4s var(--ease-out-expo);
+  }
+  .brief__row dt {
+    color: var(--color-muted);
+  }
+  .brief__row dd {
+    margin: 0;
+    min-width: 0;
+    color: var(--color-fg);
+    overflow-wrap: anywhere;
+  }
+  .brief__row dd:empty::before {
+    content: attr(data-empty);
+    color: var(--color-subtle);
+  }
+  .brief__row dd.is-flash {
+    animation: brief-flash 0.8s var(--ease-out-expo);
+  }
+  @keyframes brief-flash {
+    from {
+      color: var(--color-accent-ink);
+    }
+  }
+  .brief__next {
+    margin-top: 1.75rem;
+    padding: 0 0.25rem;
+  }
+  .brief__steps {
+    margin-top: 0.875rem;
+    list-style: none;
+    padding: 0;
+    font-size: 0.875rem;
+    line-height: 1.5;
+    color: var(--color-fg);
+  }
+  .brief__steps li {
+    display: flex;
+    gap: 0.875rem;
+    padding: 0.4rem 0;
+  }
+  .brief__steps span {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    line-height: 1.75;
+    color: var(--color-subtle);
+  }
+  .brief__contact {
+    margin-top: 1.5rem;
+    padding: 1.25rem 0.25rem 0;
+    border-top: 1px solid var(--color-line);
+    font-size: 0.875rem;
+    line-height: 1.6;
+    color: var(--color-muted);
+  }
+
   .enquiry-form {
     display: flex;
     flex-direction: column;
@@ -734,8 +936,14 @@ const description = `Tell ${site.firstName} about your website, product or UI/UX
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .reveal-field:not([hidden]) {
+    .reveal-field:not([hidden]),
+    .brief__row:not([hidden]),
+    .brief__row dd.is-flash {
       animation: none;
+    }
+    .brief__progress span,
+    .brief__status {
+      transition: none;
     }
     .extras :global(.extras__icon),
     .pill,
@@ -945,6 +1153,61 @@ const description = `Tell ${site.firstName} about your website, product or UI/UX
     syncOther();
     syncChannel();
     syncBudget();
+
+    /* ---------- Live brief (desktop) ---------- */
+    const brief = document.querySelector<HTMLElement>('[data-brief]');
+    const renderBrief = () => {
+      if (!brief) return;
+      const value = (name: string) => (field(name)?.value ?? '').trim();
+      const checked = (name: string) =>
+        form.querySelector<HTMLInputElement>(`input[name="${name}"]:checked`)?.value ?? '';
+      const goal = value('summary');
+      const contact = value(channel() === 'Email' ? 'email' : 'whatsapp');
+      const budget = budgetUnsure.checked ? 'Not sure yet' : budgetSet.value === '1' ? `Around ${budgetLabel()}` : '';
+      const serviceText = selectedServices()
+        .map((s) => s.dataset.label ?? s.value)
+        .join(', ');
+      const other = value('service_other_detail');
+
+      const rows: Record<string, string> = {
+        services: other ? `${serviceText} (${other})` : serviceText,
+        goal: goal.length > 140 ? `${goal.slice(0, 137)}…` : goal,
+        reply: contact ? `${channel()}: ${contact}` : '',
+        name: value('name'),
+        stage: checked('stage'),
+        timeline: checked('timeline'),
+        budget,
+        company: value('company'),
+        link: value('reference_link'),
+      };
+      Object.entries(rows).forEach(([key, text]) => {
+        const row = brief.querySelector<HTMLElement>(`[data-brief-row="${key}"]`);
+        const dd = row?.querySelector('dd');
+        if (!row || !dd) return;
+        if (dd.textContent !== text) {
+          dd.textContent = text;
+          if (text) {
+            dd.classList.remove('is-flash');
+            void dd.offsetWidth; // restart the highlight
+            dd.classList.add('is-flash');
+          }
+        }
+        if (row.hasAttribute('data-optional')) row.hidden = !text;
+      });
+
+      // Same checks the form uses, without showing errors
+      const done = [rules.service(), rules.summary(), channel() === 'Email' ? rules.email() : rules.whatsapp()].filter(
+        (message) => !message,
+      ).length;
+      brief.querySelector<HTMLElement>('[data-brief-bar]')!.style.width = `${(done / 3) * 100}%`;
+      brief.querySelector<HTMLElement>('[data-brief-count]')!.textContent =
+        done === 3 ? 'All set. Ready to send.' : `${done} of 3 required answers`;
+      brief.querySelector<HTMLElement>('[data-brief-status]')!.textContent = done === 3 ? 'Ready' : 'Draft';
+      brief.classList.toggle('is-ready', done === 3);
+    };
+    form.addEventListener('input', renderBrief);
+    form.addEventListener('change', renderBrief);
+    renderBrief();
 
     /* ---------- Submit ---------- */
     const makeReference = () => {
