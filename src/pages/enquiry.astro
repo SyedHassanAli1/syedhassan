@@ -28,6 +28,20 @@ const services = [
   { value: 'other', label: 'Other', hint: 'UX audit, design system, AI interface' },
   { value: 'unsure', label: 'I’m not sure yet' },
 ];
+/* Follow-up questions per service. A question listed for several services is
+   asked once when any of them is chosen. All optional, one tap each. */
+const followups = [
+  { key: 'website_type', for: ['website'], label: 'New site or redesign?', options: ['New website', 'Redesign an existing site'] },
+  {
+    key: 'platform',
+    for: ['website', 'frontend'],
+    label: 'Preferred platform or tech',
+    options: ['WordPress', 'Shopify', 'React / Next.js', 'Custom build', 'No preference'],
+  },
+  { key: 'uiux_product', for: ['uiux'], label: 'What are we designing?', options: ['Mobile app', 'Web app / SaaS', 'Dashboard', 'Website UI'] },
+  { key: 'figma_ready', for: ['frontend'], label: 'How ready are the Figma files?', options: ['Complete', 'Partly done', 'Not started'] },
+  { key: 'branding_scope', for: ['branding'], label: 'What branding do you need?', options: ['Logo only', 'Logo + brand guidelines', 'Full brand identity'] },
+];
 const stages = ['Just an idea', 'Designs ready', 'Live product to improve', 'Not sure'];
 const timelines = ['As soon as possible', 'Within 1–2 months', 'Flexible / planning ahead', 'Not sure'];
 /* Budget slider: friendly steps per currency. Each step gets equal room on the
@@ -120,6 +134,28 @@ const description = `Tell ${site.firstName} about your website, product or UI/UX
                 />
               </div>
             </fieldset>
+
+            <!-- Follow-ups for the chosen services (shown by the script) -->
+            <div class="followups" data-followups hidden>
+              <p class="font-mono text-[12px] tracking-[0.08em] text-muted uppercase">
+                A few quick details <span class="normal-case tracking-normal">· optional</span>
+              </p>
+              {
+                followups.map((q) => (
+                  <fieldset class="field followup" data-followup={q.key} data-for={q.for.join(' ')} hidden>
+                    <legend class="field__label field__label--sub">{q.label}</legend>
+                    <div class="mt-3 flex flex-wrap gap-2">
+                      {q.options.map((option) => (
+                        <label class="pill">
+                          <input type="radio" name={q.key} value={option} />
+                          <span class="pill__text">{option}</span>
+                        </label>
+                      ))}
+                    </div>
+                  </fieldset>
+                ))
+              }
+            </div>
 
             <!-- 2. Goal -->
             <div class="field" data-field="summary">
@@ -354,6 +390,13 @@ const description = `Tell ${site.firstName} about your website, product or UI/UX
                 <div class="brief__row" data-brief-row="services">
                   <dt>Services</dt>
                   <dd data-empty="Not chosen yet"></dd>
+                </div>
+                <div class="brief__row" data-brief-row="details" data-optional hidden>
+                  <dt>Details</dt>
+                  <dd></dd>
+                  <button type="button" class="brief__clear" data-brief-clear="details" aria-label="Clear details">
+                    <span aria-hidden="true">×</span>
+                  </button>
                 </div>
                 <div class="brief__row" data-brief-row="goal">
                   <dt>Goal</dt>
@@ -831,6 +874,21 @@ const description = `Tell ${site.firstName} about your website, product or UI/UX
     }
   }
 
+  /* Follow-up questions for the chosen services */
+  .followups {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    margin-top: -0.75rem;
+    padding: 1.25rem;
+    border: 1px solid var(--color-line);
+    border-radius: 16px;
+  }
+  .followups:not([hidden]),
+  .followup:not([hidden]) {
+    animation: field-in 0.4s var(--ease-out-expo);
+  }
+
   /* Optional details panel */
   .extras {
     border: 1px solid var(--color-line);
@@ -1021,6 +1079,8 @@ const description = `Tell ${site.firstName} about your website, product or UI/UX
 
   @media (prefers-reduced-motion: reduce) {
     .reveal-field:not([hidden]),
+    .followups:not([hidden]),
+    .followup:not([hidden]),
     .brief__row:not([hidden]),
     .brief__row dd.is-flash {
       animation: none;
@@ -1136,10 +1196,39 @@ const description = `Tell ${site.firstName} about your website, product or UI/UX
         ? 'For example, an online store for my bakery'
         : 'For example, a UX audit of our booking app';
     };
+    // Show the follow-ups for the chosen services; shared ones appear once
+    const followupBox = $<HTMLElement>('[data-followups]');
+    const followupSets = [...form.querySelectorAll<HTMLFieldSetElement>('[data-followup]')];
+    const visibleFollowups = () => followupSets.filter((set) => !set.hidden);
+    const goalHelp = $<HTMLElement>('#summary-help');
+    const goalExamples: Record<string, string> = {
+      website: 'Build a new online store for our clothing brand',
+      uiux: 'Design the booking flow for our mobile app',
+      frontend: 'Build our marketing site from existing Figma files',
+      branding: 'Create a logo and colour palette for our new café',
+      other: 'Audit our app’s UX before a relaunch',
+      unsure: 'Help customers sign up to our service more easily',
+    };
+    const syncFollowups = () => {
+      const chosen = new Set(selectedServices().map((s) => s.value));
+      followupSets.forEach((set) => {
+        set.hidden = !(set.dataset.for ?? '').split(' ').some((service) => chosen.has(service));
+      });
+      followupBox.hidden = visibleFollowups().length === 0;
+
+      // Goal examples follow the services chosen (up to two)
+      const picks = [...chosen].map((service) => goalExamples[service]).filter(Boolean).slice(0, 2);
+      const examples = picks.length
+        ? picks
+        : ['Redesign our checkout to reduce drop-off', 'Build our marketing site from existing Figma files'];
+      goalHelp.textContent = `A sentence or two is plenty. For example, “${examples.join('” or “')}.”`;
+    };
+
     services.forEach((s) =>
       s.addEventListener('change', () => {
         keepServicesConsistent(s);
         syncOther();
+        syncFollowups();
         if (selectedServices().length) setError('service', '');
       }),
     );
@@ -1257,13 +1346,16 @@ const description = `Tell ${site.firstName} about your website, product or UI/UX
 
     keepServicesConsistent();
     syncOther();
+    syncFollowups();
     syncChannel();
     syncBudget();
 
-    // Optional single-choice pills (stage, timeline): click the selected one again to clear it.
+    // Optional single-choice pills (follow-ups, stage, timeline): click the selected one again to clear it.
     // Native radios can't be unticked, so remember which one was on before each click.
     const lastPicked = new Map<string, HTMLInputElement | null>();
-    const deselectable = () => [...extras.querySelectorAll<HTMLInputElement>('input[type="radio"]')];
+    const deselectable = () => [
+      ...form.querySelectorAll<HTMLInputElement>('[data-extras] input[type="radio"], [data-followups] input[type="radio"]'),
+    ];
     const syncPicked = () => {
       lastPicked.clear();
       deselectable().forEach((radio) => {
@@ -1288,6 +1380,8 @@ const description = `Tell ${site.firstName} about your website, product or UI/UX
 
     // × on an optional row clears that answer in the form too
     const clearers: Record<string, () => void> = {
+      details: () =>
+        followupSets.forEach((set) => set.querySelectorAll<HTMLInputElement>('input').forEach((r) => (r.checked = false))),
       name: () => (field('name')!.value = ''),
       stage: () => form.querySelectorAll<HTMLInputElement>('input[name="stage"]').forEach((r) => (r.checked = false)),
       timeline: () =>
@@ -1320,10 +1414,14 @@ const description = `Tell ${site.firstName} about your website, product or UI/UX
       const serviceText = selectedServices()
         .map((s) => s.dataset.label ?? s.value)
         .join(', ');
-      const other = value('service_other_detail');
+      const other = otherDetail.hidden ? '' : value('service_other_detail');
 
       const rows: Record<string, string> = {
         services: other ? `${serviceText} (${other})` : serviceText,
+        details: visibleFollowups()
+          .map((set) => set.querySelector<HTMLInputElement>('input:checked')?.value ?? '')
+          .filter(Boolean)
+          .join(' · '),
         goal: goal.length > 140 ? `${goal.slice(0, 137)}…` : goal,
         reply: contact ? `${channel()}: ${contact}` : '',
         name: value('name'),
@@ -1443,6 +1541,8 @@ const description = `Tell ${site.firstName} about your website, product or UI/UX
       // Send only the reply channel that was chosen
       data.delete(channel() === 'Email' ? 'whatsapp' : 'email');
       data.delete('service');
+      followupSets.forEach((set) => set.hidden && data.delete(set.dataset.followup ?? ''));
+      if (otherDetail.hidden) data.delete('service_other_detail');
       ['budget_step', 'budget_set', 'budget_unsure'].forEach((key) => data.delete(key));
       if (!budgetText || budgetUnsure.checked) data.delete('budget_currency');
       const body = new URLSearchParams();
