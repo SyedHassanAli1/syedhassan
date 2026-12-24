@@ -130,8 +130,17 @@ const description = `Tell ${site.firstName} about your website, product or UI/UX
                   type="text"
                   id="service_other_detail"
                   name="service_other_detail"
+                  maxlength="100"
                   placeholder="For example, an online store for my bakery"
+                  aria-describedby="service_other_detail-count service_other_detail-error"
+                  data-counted
                 />
+                <div class="field__meta">
+                  <p class="field__error" id="service_other_detail-error" data-error hidden></p>
+                  <span class="field__count" id="service_other_detail-count" data-count-for="service_other_detail"
+                    >0 / 100</span
+                  >
+                </div>
               </div>
             </fieldset>
 
@@ -171,8 +180,13 @@ const description = `Tell ${site.firstName} about your website, product or UI/UX
                 rows="4"
                 required
                 minlength="10"
-                aria-describedby="summary-help summary-error"></textarea>
-              <p class="field__error" id="summary-error" data-error hidden></p>
+                maxlength="300"
+                aria-describedby="summary-help summary-count summary-error"
+                data-counted></textarea>
+              <div class="field__meta">
+                <p class="field__error" id="summary-error" data-error hidden></p>
+                <span class="field__count" id="summary-count" data-count-for="summary">0 / 300</span>
+              </div>
             </div>
 
             <!-- 3. Reply channel -->
@@ -196,6 +210,7 @@ const description = `Tell ${site.firstName} about your website, product or UI/UX
                   type="email"
                   id="email"
                   name="email"
+                  maxlength="254"
                   autocomplete="email"
                   inputmode="email"
                   aria-describedby="email-error"
@@ -210,6 +225,7 @@ const description = `Tell ${site.firstName} about your website, product or UI/UX
                   type="tel"
                   id="whatsapp"
                   name="whatsapp"
+                  maxlength="20"
                   autocomplete="tel"
                   inputmode="tel"
                   placeholder="+971 50 123 4567"
@@ -222,7 +238,7 @@ const description = `Tell ${site.firstName} about your website, product or UI/UX
             <!-- 4. Name -->
             <div class="field">
               <label class="field__label" for="name">Your name <span class="field__optional">Optional</span></label>
-              <input class="input mt-2" type="text" id="name" name="name" autocomplete="name" />
+              <input class="input mt-2" type="text" id="name" name="name" autocomplete="name" maxlength="60" />
             </div>
 
             <!-- Optional details -->
@@ -309,7 +325,7 @@ const description = `Tell ${site.firstName} about your website, product or UI/UX
                   <label class="field__label" for="company">
                     Company / organisation <span class="field__optional">Optional</span>
                   </label>
-                  <input class="input mt-2" type="text" id="company" name="company" autocomplete="organization" />
+                  <input class="input mt-2" type="text" id="company" name="company" autocomplete="organization" maxlength="80" />
                 </div>
 
                 <div class="field">
@@ -322,6 +338,7 @@ const description = `Tell ${site.firstName} about your website, product or UI/UX
                     type="text"
                     id="reference_link"
                     name="reference_link"
+                    maxlength="200"
                     inputmode="url"
                     autocapitalize="off"
                     spellcheck="false"
@@ -721,6 +738,30 @@ const description = `Tell ${site.firstName} about your website, product or UI/UX
   }
   .field__error:empty {
     display: none;
+  }
+  /* Error on the left, character count on the right */
+  .field__meta {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+  .field__meta .field__error {
+    flex: 1;
+  }
+  .field__count {
+    margin-top: 0.5rem;
+    margin-left: auto;
+    font-size: 0.8125rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-subtle);
+    transition: color 0.2s var(--ease-out-quart);
+  }
+  .field__count.is-near {
+    color: var(--color-accent-ink);
+  }
+  .field__count.is-full {
+    color: #e5484d;
   }
 
   /* Text inputs */
@@ -1172,6 +1213,19 @@ const description = `Tell ${site.firstName} about your website, product or UI/UX
       });
     });
 
+    /* ---------- Character counters ---------- */
+    const syncCount = (input: HTMLInputElement | HTMLTextAreaElement) => {
+      const counter = form.querySelector<HTMLElement>(`[data-count-for="${input.name}"]`);
+      if (!counter) return;
+      const max = input.maxLength > 0 ? input.maxLength : 0;
+      const used = input.value.length;
+      counter.textContent = `${used} / ${max}`;
+      counter.classList.toggle('is-near', used >= max * 0.85 && used < max);
+      counter.classList.toggle('is-full', used >= max);
+    };
+    const counted = [...form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('[data-counted]')];
+    counted.forEach((input) => input.addEventListener('input', () => syncCount(input)));
+
     /* ---------- Conditional fields ---------- */
     // "I'm not sure yet" can't sit alongside a chosen service: picking one clears the other
     const unsure = services.find((s) => s.value === 'unsure');
@@ -1347,6 +1401,7 @@ const description = `Tell ${site.firstName} about your website, product or UI/UX
     keepServicesConsistent();
     syncOther();
     syncFollowups();
+    counted.forEach(syncCount);
     syncChannel();
     syncBudget();
 
