@@ -108,9 +108,16 @@ const description = `Tell ${site.firstName} about your website, product or UI/UX
 
               <div class="reveal-field" data-other-detail hidden>
                 <label class="field__label mt-5 block" for="service_other_detail">
-                  Briefly, what kind of project is it? <span class="field__optional">Optional</span>
+                  <span data-other-label>Briefly, what kind of project is it?</span>
+                  <span class="field__optional">Optional</span>
                 </label>
-                <input class="input mt-2" type="text" id="service_other_detail" name="service_other_detail" />
+                <input
+                  class="input mt-2"
+                  type="text"
+                  id="service_other_detail"
+                  name="service_other_detail"
+                  placeholder="For example, an online store for my bakery"
+                />
               </div>
             </fieldset>
 
@@ -1106,11 +1113,32 @@ const description = `Tell ${site.firstName} about your website, product or UI/UX
     });
 
     /* ---------- Conditional fields ---------- */
+    // "I'm not sure yet" can't sit alongside a chosen service: picking one clears the other
+    const unsure = services.find((s) => s.value === 'unsure');
+    const keepServicesConsistent = (changed?: HTMLInputElement) => {
+      if (!unsure) return;
+      if (changed === unsure && unsure.checked) {
+        services.forEach((s) => s !== unsure && (s.checked = false));
+      } else if (selectedServices().some((s) => s !== unsure)) {
+        unsure.checked = false;
+      }
+    };
+
+    // The follow-up question is worded for the choice that opened it
+    const otherLabel = $<HTMLElement>('[data-other-label]');
+    const otherInput = $<HTMLInputElement>('#service_other_detail');
     const syncOther = () => {
-      otherDetail.hidden = !services.some((s) => s.checked && (s.value === 'other' || s.value === 'unsure'));
+      const isUnsure = Boolean(unsure?.checked);
+      const isOther = services.some((s) => s.checked && s.value === 'other');
+      otherDetail.hidden = !isUnsure && !isOther;
+      otherLabel.textContent = isUnsure ? 'Briefly, what kind of project is it?' : 'What kind of help do you need?';
+      otherInput.placeholder = isUnsure
+        ? 'For example, an online store for my bakery'
+        : 'For example, a UX audit of our booking app';
     };
     services.forEach((s) =>
       s.addEventListener('change', () => {
+        keepServicesConsistent(s);
         syncOther();
         if (selectedServices().length) setError('service', '');
       }),
@@ -1227,6 +1255,7 @@ const description = `Tell ${site.firstName} about your website, product or UI/UX
     const ref = field('referrer');
     if (ref) ref.value = document.referrer;
 
+    keepServicesConsistent();
     syncOther();
     syncChannel();
     syncBudget();
