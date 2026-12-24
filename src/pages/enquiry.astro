@@ -30,13 +30,15 @@ const services = [
 ];
 const stages = ['Just an idea', 'Designs ready', 'Live product to improve', 'Not sure'];
 const timelines = ['As soon as possible', 'Within 1–2 months', 'Flexible / planning ahead', 'Not sure'];
-/* Budget ranges per currency; the script swaps the labels when the currency changes */
-const budgets = {
-  USD: ['Under $5k', '$5k–$10k', '$10k–$25k', '$25k+'],
-  AED: ['Under AED 18k', 'AED 18k–37k', 'AED 37k–90k', 'AED 90k+'],
-  EUR: ['Under €5k', '€5k–€10k', '€10k–€25k', '€25k+'],
-  GBP: ['Under £4k', '£4k–£8k', '£8k–£20k', '£20k+'],
+/* Budget slider: friendly steps per currency. Each step gets equal room on the
+   track, so a $50 project is as easy to pick as a $10k one. Last step means "or more". */
+const budgetSteps = {
+  USD: ['$25', '$50', '$100', '$250', '$500', '$1k', '$2.5k', '$5k', '$10k', '$25k+'],
+  AED: ['AED 100', 'AED 200', 'AED 400', 'AED 1k', 'AED 2k', 'AED 4k', 'AED 10k', 'AED 20k', 'AED 40k', 'AED 90k+'],
+  EUR: ['€25', '€50', '€100', '€250', '€500', '€1k', '€2.5k', '€5k', '€10k', '€25k+'],
+  GBP: ['£20', '£40', '£80', '£200', '£400', '£800', '£2k', '£4k', '£8k', '£20k+'],
 };
+const lastStep = budgetSteps.USD.length - 1;
 
 const title = `Start a project — ${site.name}`;
 const description = `Tell ${site.firstName} about your website, product or UI/UX project. A short form, and a reply within 1 business day.`;
@@ -221,28 +223,38 @@ const description = `Tell ${site.firstName} about your website, product or UI/UX
                   <div class="mt-3 flex items-center gap-3">
                     <label class="field__help !mt-0" for="budget_currency">Currency</label>
                     <select class="input input--select" id="budget_currency" name="budget_currency">
-                      {Object.keys(budgets).map((c) => <option value={c}>{c}</option>)}
+                      {Object.keys(budgetSteps).map((c) => <option value={c}>{c}</option>)}
                     </select>
                   </div>
-                  <div class="mt-3 flex flex-wrap gap-2" data-budget-pills data-budgets={JSON.stringify(budgets)}>
-                    {
-                      budgets.USD.map((label, i) => (
-                        <label class="pill">
-                          <input type="radio" name="budget_range" value={`tier-${i + 1}`} />
-                          <span class="pill__text" data-budget-label>
-                            {label}
-                          </span>
-                        </label>
-                      ))
-                    }
-                    <label class="pill">
-                      <input type="radio" name="budget_range" value="unsure" />
-                      <span class="pill__text" data-budget-label>
-                        Not sure / need help estimating
-                      </span>
-                    </label>
+
+                  <div class="budget mt-5" data-budget data-steps={JSON.stringify(budgetSteps)}>
+                    <p class="budget__value" aria-hidden="true" data-budget-value>Drag to set a rough budget</p>
+                    <input
+                      class="budget__range"
+                      type="range"
+                      id="budget_slider"
+                      name="budget_step"
+                      min="0"
+                      max={lastStep}
+                      step="1"
+                      value="4"
+                      aria-label="Rough budget"
+                      aria-valuetext="Not set"
+                      aria-describedby="budget-help"
+                      data-budget-range
+                    />
+                    <input type="hidden" name="budget_set" value="" data-budget-set />
+                    <div class="budget__ends" aria-hidden="true">
+                      <span data-budget-min>{budgetSteps.USD[0]}</span>
+                      <span data-budget-max>{budgetSteps.USD[lastStep]}</span>
+                    </div>
                   </div>
-                  <p class="field__help">Rough ranges are fine.</p>
+
+                  <label class="pill mt-4">
+                    <input type="checkbox" name="budget_unsure" value="Not sure / need help estimating" data-budget-unsure />
+                    <span class="pill__text">Not sure / need help estimating</span>
+                  </label>
+                  <p class="field__help" id="budget-help">A rough figure is fine. You can change it any time.</p>
                 </fieldset>
 
                 <div class="field">
@@ -581,6 +593,95 @@ const description = `Tell ${site.firstName} about your website, product or UI/UX
     padding: 0.5rem 1.25rem 1.5rem;
   }
 
+  /* Budget slider */
+  .budget__value {
+    font-size: 1.5rem;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    color: var(--color-muted);
+    font-variant-numeric: tabular-nums;
+    transition: color 0.2s var(--ease-out-quart);
+  }
+  .budget.is-set .budget__value {
+    color: var(--color-fg);
+  }
+  .budget.is-off {
+    opacity: 0.4;
+  }
+  .budget__range {
+    --fill: 0%;
+    display: block;
+    width: 100%;
+    height: 44px; /* comfortable touch target */
+    margin-top: 0.5rem;
+    background: transparent;
+    appearance: none;
+    -webkit-appearance: none;
+    cursor: pointer;
+  }
+  .budget__range:disabled {
+    cursor: not-allowed;
+  }
+  .budget__range::-webkit-slider-runnable-track {
+    height: 6px;
+    border-radius: 999px;
+    background: linear-gradient(to right, var(--color-accent) var(--fill), var(--color-line) var(--fill));
+  }
+  .budget__range::-moz-range-track {
+    height: 6px;
+    border-radius: 999px;
+    background: linear-gradient(to right, var(--color-accent) var(--fill), var(--color-line) var(--fill));
+  }
+  .budget__range::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 28px;
+    height: 28px;
+    margin-top: -11px;
+    border-radius: 50%;
+    border: 2px solid var(--color-fg);
+    background: var(--color-ink);
+    box-shadow: 0 2px 10px rgb(0 0 0 / 0.25);
+    transition:
+      transform 0.2s var(--ease-out-quart),
+      background-color 0.2s var(--ease-out-quart);
+  }
+  .budget__range::-moz-range-thumb {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: 2px solid var(--color-fg);
+    background: var(--color-ink);
+    box-shadow: 0 2px 10px rgb(0 0 0 / 0.25);
+  }
+  .budget.is-set .budget__range::-webkit-slider-thumb {
+    border-color: var(--color-accent);
+    background: var(--color-accent);
+  }
+  .budget.is-set .budget__range::-moz-range-thumb {
+    border-color: var(--color-accent);
+    background: var(--color-accent);
+  }
+  .budget__range:active::-webkit-slider-thumb {
+    transform: scale(1.12);
+  }
+  .budget__range:focus-visible {
+    outline: none;
+  }
+  .budget__range:focus-visible::-webkit-slider-thumb {
+    outline: 2px solid var(--color-accent-ink);
+    outline-offset: 3px;
+  }
+  .budget__range:focus-visible::-moz-range-thumb {
+    outline: 2px solid var(--color-accent-ink);
+    outline-offset: 3px;
+  }
+  .budget__ends {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.8125rem;
+    color: var(--color-subtle);
+  }
+
   .enquiry-submit {
     width: 100%;
     min-height: 48px;
@@ -658,8 +759,12 @@ const description = `Tell ${site.firstName} about your website, product or UI/UX
     const status = $<HTMLElement>('[data-form-status]');
     const submit = $<HTMLButtonElement>('[data-submit]');
     const submitLabel = $<HTMLElement>('[data-submit-label]');
-    const budgetBox = $<HTMLElement>('[data-budget-pills]');
-    const budgetMap = JSON.parse(budgetBox.dataset.budgets ?? '{}') as Record<string, string[]>;
+    const budgetBox = $<HTMLElement>('[data-budget]');
+    const budgetSteps = JSON.parse(budgetBox.dataset.steps ?? '{}') as Record<string, string[]>;
+    const budgetRange = $<HTMLInputElement>('[data-budget-range]');
+    const budgetSet = $<HTMLInputElement>('[data-budget-set]');
+    const budgetUnsure = $<HTMLInputElement>('[data-budget-unsure]');
+    const budgetValue = $<HTMLElement>('[data-budget-value]');
     const currency = $<HTMLSelectElement>('#budget_currency');
 
     /* ---------- Helpers ---------- */
@@ -735,16 +840,37 @@ const description = `Tell ${site.firstName} about your website, product or UI/UX
     };
     form.querySelectorAll('input[name="contact_channel"]').forEach((r) => r.addEventListener('change', syncChannel));
 
-    const syncBudgetLabels = () => {
-      const labels = budgetMap[currency.value] ?? budgetMap.USD;
-      budgetBox.querySelectorAll<HTMLElement>('[data-budget-label]').forEach((el, i) => {
-        if (labels[i]) el.textContent = labels[i];
-      });
+    // Budget slider: untouched means "not given"; "Not sure" switches it off
+    const budgetLabel = () => {
+      const steps = budgetSteps[currency.value] ?? budgetSteps.USD;
+      return steps[Number(budgetRange.value)] ?? '';
     };
-    currency.addEventListener('change', syncBudgetLabels);
+    const syncBudget = () => {
+      const steps = budgetSteps[currency.value] ?? budgetSteps.USD;
+      const isSet = budgetSet.value === '1' && !budgetUnsure.checked;
+      const max = Number(budgetRange.max) || 1;
+      budgetRange.disabled = budgetUnsure.checked;
+      budgetBox.classList.toggle('is-set', isSet);
+      budgetBox.classList.toggle('is-off', budgetUnsure.checked);
+      budgetRange.style.setProperty('--fill', isSet ? `${(Number(budgetRange.value) / max) * 100}%` : '0%');
+      budgetValue.textContent = budgetUnsure.checked
+        ? 'Not sure yet'
+        : isSet
+          ? `Around ${budgetLabel()}`
+          : 'Drag to set a rough budget';
+      budgetRange.setAttribute('aria-valuetext', isSet ? `Around ${budgetLabel()}` : 'Not set');
+      $<HTMLElement>('[data-budget-min]').textContent = steps[0];
+      $<HTMLElement>('[data-budget-max]').textContent = steps[steps.length - 1];
+    };
+    budgetRange.addEventListener('input', () => {
+      budgetSet.value = '1';
+      syncBudget();
+    });
+    budgetUnsure.addEventListener('change', syncBudget);
+    currency.addEventListener('change', syncBudget);
 
     /* ---------- Draft: survives an accidental reload inside LinkedIn/WhatsApp ---------- */
-    const SKIP = new Set(['form-name', 'website_url_confirm', 'subject', 'reference_id', 'submitted_at', 'services_selected', 'budget', 'utm_source', 'utm_medium', 'utm_campaign', 'referrer']);
+    const SKIP = new Set(['form-name', 'website_url_confirm', 'subject', 'reference_id', 'submitted_at', 'services_selected', 'budget', 'budget_currency_hint', 'utm_source', 'utm_medium', 'utm_campaign', 'referrer']);
     const saveDraft = () => {
       const data: Record<string, string[]> = {};
       new FormData(form).forEach((value, key) => {
@@ -770,7 +896,11 @@ const description = `Tell ${site.firstName} about your website, product or UI/UX
             el.value = values[0] ?? '';
           }
           const inExtras = extras.contains(el);
-          if (inExtras && ((el.type === 'radio' && el.checked) || (el.type !== 'radio' && el.tagName !== 'SELECT' && el.value))) {
+          const hasValue =
+            el.type === 'radio' || el.type === 'checkbox'
+              ? el.checked
+              : el.type !== 'range' && el.tagName !== 'SELECT' && Boolean(el.value);
+          if (inExtras && hasValue) {
             extrasUsed = true;
           }
         });
@@ -814,7 +944,7 @@ const description = `Tell ${site.firstName} about your website, product or UI/UX
 
     syncOther();
     syncChannel();
-    syncBudgetLabels();
+    syncBudget();
 
     /* ---------- Submit ---------- */
     const makeReference = () => {
@@ -850,8 +980,11 @@ const description = `Tell ${site.firstName} about your website, product or UI/UX
 
       const reference = makeReference();
       const serviceLabels = selectedServices().map((s) => s.dataset.label ?? s.value);
-      const budgetChoice = form.querySelector<HTMLInputElement>('input[name="budget_range"]:checked');
-      const budgetText = budgetChoice?.closest('label')?.textContent?.trim() ?? '';
+      const budgetText = budgetUnsure.checked
+        ? budgetUnsure.value
+        : budgetSet.value === '1'
+          ? `Around ${budgetLabel()}`
+          : '';
 
       field('reference_id')!.value = reference;
       field('submitted_at')!.value = dubaiTime();
@@ -863,8 +996,8 @@ const description = `Tell ${site.firstName} about your website, product or UI/UX
       // Send only the reply channel that was chosen
       data.delete(channel() === 'Email' ? 'whatsapp' : 'email');
       data.delete('service');
-      data.delete('budget_range');
-      if (!budgetChoice) data.delete('budget_currency');
+      ['budget_step', 'budget_set', 'budget_unsure'].forEach((key) => data.delete(key));
+      if (!budgetText || budgetUnsure.checked) data.delete('budget_currency');
       const body = new URLSearchParams();
       data.forEach((value, key) => {
         if (typeof value === 'string') body.append(key, value);
