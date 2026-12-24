@@ -511,20 +511,17 @@ const description = `Tell ${site.firstName} about your website, product or UI/UX
   }
   .brief__list {
     margin-top: 1.25rem;
-    border-top: 1px solid var(--color-line);
   }
+  /* Each row draws the line above itself, so no line ever trails the last
+     visible row, however many optional rows are hidden after it */
   .brief__row {
     display: grid;
     grid-template-columns: 5.5rem 1fr;
     gap: 1rem;
     padding: 0.75rem 0;
-    border-bottom: 1px solid var(--color-line);
+    border-top: 1px solid var(--color-line);
     font-size: 0.875rem;
     line-height: 1.5;
-  }
-  .brief__row:last-child {
-    border-bottom: 0;
-    padding-bottom: 0;
   }
   .brief__row:not([hidden]) {
     animation: field-in 0.4s var(--ease-out-expo);
