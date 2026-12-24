@@ -238,7 +238,13 @@ const description = `Tell ${site.firstName} about your website, product or UI/UX
             <!-- 4. Name -->
             <div class="field">
               <label class="field__label" for="name">Your name <span class="field__optional">Optional</span></label>
-              <input class="input mt-2" type="text" id="name" name="name" autocomplete="name" maxlength="60" />
+              <input class="input mt-2" type="text" id="name"
+                name="name"
+                autocomplete="name"
+                maxlength="60"
+                aria-describedby="name-error"
+              />
+              <p class="field__error" id="name-error" data-error hidden></p>
             </div>
 
             <!-- Optional details -->
@@ -325,7 +331,13 @@ const description = `Tell ${site.firstName} about your website, product or UI/UX
                   <label class="field__label" for="company">
                     Company / organisation <span class="field__optional">Optional</span>
                   </label>
-                  <input class="input mt-2" type="text" id="company" name="company" autocomplete="organization" maxlength="80" />
+                  <input class="input mt-2" type="text" id="company"
+                    name="company"
+                    autocomplete="organization"
+                    maxlength="80"
+                    aria-describedby="company-error"
+                  />
+                  <p class="field__error" id="company-error" data-error hidden></p>
                 </div>
 
                 <div class="field">
@@ -343,8 +355,9 @@ const description = `Tell ${site.firstName} about your website, product or UI/UX
                     autocapitalize="off"
                     spellcheck="false"
                     placeholder="example.com"
-                    aria-describedby="link-help"
+                    aria-describedby="link-help reference_link-error"
                   />
+                  <p class="field__error" id="reference_link-error" data-error hidden></p>
                 </div>
               </div>
             </details>
@@ -1176,40 +1189,126 @@ const description = `Tell ${site.firstName} about your website, product or UI/UX
     };
 
     /* ---------- Validation (on blur and on submit, never per keystroke) ---------- */
+    const val = (name: string) => (field(name)?.value ?? '').trim();
+    const letters = (v: string) => (v.match(/\p{L}/gu) ?? []).length;
+    const NAME_CHARS = /[^\p{L}\p{M}\s'’.-]/gu; // letters in any language, spaces, ' ’ - .
+    const PHONE_CHARS = /[^\d+\s().-]/g;
+
     const rules: Record<string, () => string> = {
       service: () => (selectedServices().length ? '' : 'Choose at least one option.'),
-      summary: () =>
-        (field('summary')?.value.trim().length ?? 0) >= 10
-          ? ''
-          : 'Add a sentence about what you’re trying to achieve (at least 10 characters).',
+      service_other_detail: () => {
+        const v = val('service_other_detail');
+        if (!v || otherDetail.hidden) return '';
+        return letters(v) >= 3 ? '' : 'Add a few words, or leave this empty.';
+      },
+      summary: () => {
+        const v = val('summary');
+        if (v.length < 10) return 'Add a sentence about what you’re trying to achieve (at least 10 characters).';
+        // Real words, not "xxxxxxxxxx" or symbols
+        if (letters(v) < 5 || new Set(v.toLowerCase().replace(/\s/g, '')).size < 4) {
+          return 'Describe your goal in a few words, for example “Redesign our online store”.';
+        }
+        return '';
+      },
       email: () => {
         if (channel() !== 'Email') return '';
-        const v = field('email')?.value.trim() ?? '';
-        return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v) ? '' : 'Enter a valid email like name@company.com.';
+        const v = val('email');
+        if (!v) return 'Enter your email address so I can reply.';
+        const ok =
+          v.length <= 254 &&
+          !v.includes('..') &&
+          /^[A-Za-z0-9._%+'-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}$/.test(v);
+        return ok ? '' : 'Enter a valid email like name@company.com.';
       },
       whatsapp: () => {
         if (channel() !== 'WhatsApp') return '';
-        const v = field('whatsapp')?.value.trim() ?? '';
+        const v = val('whatsapp');
+        if (!v) return 'Enter your WhatsApp number so I can reply.';
         const digits = v.replace(/\D/g, '');
-        return /^[+\d\s().-]+$/.test(v) && digits.length >= 8 && digits.length <= 15
-          ? ''
-          : 'Enter your number with the country code, like +971 50 123 4567.';
+        if (!/^(\+|00)/.test(v)) return 'Start with your country code, like +971.';
+        if (/[^\d+\s().-]/.test(v) || (v.match(/\+/g) ?? []).length > 1 || digits.length < 8 || digits.length > 15) {
+          return 'Enter a valid number, like +971 50 123 4567.';
+        }
+        return '';
+      },
+      name: () => {
+        const v = val('name');
+        if (!v) return '';
+        if (NAME_CHARS.test(v)) return 'Use letters, spaces, hyphens and apostrophes only.';
+        return letters(v) >= 2 ? '' : 'Enter your name, for example Sara Ahmed.';
+      },
+      company: () => {
+        const v = val('company');
+        if (!v) return '';
+        if (/[^\p{L}\p{M}\d\s&.,'’()/+-]/u.test(v)) return 'Use letters, numbers and basic punctuation only.';
+        return /[\p{L}\d]/u.test(v) ? '' : 'Enter your company or organisation name.';
+      },
+      reference_link: () => {
+        const v = val('reference_link');
+        if (!v) return '';
+        const ok = /^(https?:\/\/)?([\p{L}\d-]+\.)+[\p{L}]{2,}(:\d+)?([/?#]\S*)?$/iu.test(v);
+        return ok ? '' : 'Enter a link like example.com or figma.com/file/…';
       },
     };
+    // Reset lastIndex on the global regexes used with .test()
+    const testName = rules.name;
+    rules.name = () => {
+      NAME_CHARS.lastIndex = 0;
+      return testName();
+    };
+
     const validate = (name: string) => {
       const message = rules[name]?.() ?? '';
       setError(name, message);
       return !message;
     };
 
-    ['summary', 'email', 'whatsapp'].forEach((name) => {
+    // Characters a field can never contain are removed as they're typed, with a short note
+    const blockers: Record<string, { pattern: RegExp; note: string }> = {
+      name: { pattern: NAME_CHARS, note: 'Names can only use letters, spaces, hyphens and apostrophes.' },
+      whatsapp: { pattern: PHONE_CHARS, note: 'Use numbers only, starting with your country code.' },
+    };
+
+    const noteTimers = new Map<string, number>();
+    ['service_other_detail', 'summary', 'email', 'whatsapp', 'name', 'company', 'reference_link'].forEach((name) => {
       const input = field(name);
-      input?.addEventListener('blur', () => {
-        if (input.value.trim()) validate(name);
-      });
-      // Once an error shows, clear it as soon as the value becomes valid
-      input?.addEventListener('input', () => {
+      if (!input) return;
+      input.addEventListener('input', () => {
+        const blocker = blockers[name];
+        if (blocker) {
+          blocker.pattern.lastIndex = 0;
+          if (blocker.pattern.test(input.value)) {
+            const caret = input.selectionStart ?? input.value.length;
+            const before = input.value.length;
+            blocker.pattern.lastIndex = 0;
+            input.value = input.value.replace(blocker.pattern, '');
+            const pos = Math.max(0, caret - (before - input.value.length));
+            input.setSelectionRange?.(pos, pos);
+            setError(name, blocker.note);
+            // Keep the note up long enough to read, even while typing continues
+            clearTimeout(noteTimers.get(name));
+            noteTimers.set(
+              name,
+              window.setTimeout(() => {
+                noteTimers.delete(name);
+                if (input.value.trim()) validate(name);
+                else setError(name, '');
+              }, 2500),
+            );
+            return; // this event still reaches the form, so the draft and brief see the cleaned value
+          }
+        }
+        if (noteTimers.has(name)) return; // the typing note is still showing
+        // Once an error shows, clear it as soon as the value becomes valid
         if (input.getAttribute('aria-invalid') === 'true') validate(name);
+      });
+      input.addEventListener('blur', () => {
+        clearTimeout(noteTimers.get(name));
+        noteTimers.delete(name);
+        // Tidy spacing in names
+        if (name === 'name' || name === 'company') input.value = input.value.replace(/\s+/g, ' ').trim();
+        if (input.value.trim()) validate(name);
+        else if (!['summary', 'email', 'whatsapp'].includes(name)) setError(name, '');
       });
     });
 
@@ -1571,10 +1670,19 @@ const description = `Tell ${site.firstName} about your website, product or UI/UX
       if (sending) return;
       status.textContent = '';
 
-      const order = ['service', 'summary', channel() === 'Email' ? 'email' : 'whatsapp'];
+      const order = [
+        'service',
+        'service_other_detail',
+        'summary',
+        channel() === 'Email' ? 'email' : 'whatsapp',
+        'name',
+        'company',
+        'reference_link',
+      ];
       const failed = order.filter((name) => !validate(name));
       if (failed.length) {
         const first = failed[0] === 'service' ? services[0] : field(failed[0]);
+        if (first && extras.contains(first)) extras.open = true;
         first?.focus();
         status.textContent = failed.length === 1 ? 'Please fix the highlighted field.' : `Please fix the ${failed.length} highlighted fields.`;
         return;
