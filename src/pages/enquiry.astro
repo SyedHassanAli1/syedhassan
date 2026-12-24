@@ -185,7 +185,12 @@ const description = `Tell ${site.firstName} about your website, product or UI/UX
             <!-- Optional details -->
             <details class="extras" data-extras>
               <summary class="extras__summary">
-                <span>Add optional details <span class="text-muted">(timing, budget, links)</span></span>
+                <span
+                  >Add optional details <span class="text-muted">(timing, budget, links)</span><span
+                    class="extras__count"
+                    data-extras-count></span
+                  ></span
+                >
                 <Icon name="arrow-down" size={16} class="extras__icon" />
               </summary>
 
@@ -354,26 +359,44 @@ const description = `Tell ${site.firstName} about your website, product or UI/UX
                 <div class="brief__row" data-brief-row="name" data-optional hidden>
                   <dt>Name</dt>
                   <dd></dd>
+                  <button type="button" class="brief__clear" data-brief-clear="name" aria-label="Clear name">
+                    <span aria-hidden="true">×</span>
+                  </button>
                 </div>
                 <div class="brief__row" data-brief-row="stage" data-optional hidden>
                   <dt>Stage</dt>
                   <dd></dd>
+                  <button type="button" class="brief__clear" data-brief-clear="stage" aria-label="Clear project stage">
+                    <span aria-hidden="true">×</span>
+                  </button>
                 </div>
                 <div class="brief__row" data-brief-row="timeline" data-optional hidden>
                   <dt>Timeline</dt>
                   <dd></dd>
+                  <button type="button" class="brief__clear" data-brief-clear="timeline" aria-label="Clear timeline">
+                    <span aria-hidden="true">×</span>
+                  </button>
                 </div>
                 <div class="brief__row" data-brief-row="budget" data-optional hidden>
                   <dt>Budget</dt>
                   <dd></dd>
+                  <button type="button" class="brief__clear" data-brief-clear="budget" aria-label="Clear budget">
+                    <span aria-hidden="true">×</span>
+                  </button>
                 </div>
                 <div class="brief__row" data-brief-row="company" data-optional hidden>
                   <dt>Company</dt>
                   <dd></dd>
+                  <button type="button" class="brief__clear" data-brief-clear="company" aria-label="Clear company">
+                    <span aria-hidden="true">×</span>
+                  </button>
                 </div>
                 <div class="brief__row" data-brief-row="link" data-optional hidden>
                   <dt>Link</dt>
                   <dd></dd>
+                  <button type="button" class="brief__clear" data-brief-clear="link" aria-label="Clear link">
+                    <span aria-hidden="true">×</span>
+                  </button>
                 </div>
               </dl>
             </div>
@@ -516,7 +539,7 @@ const description = `Tell ${site.firstName} about your website, product or UI/UX
      visible row, however many optional rows are hidden after it */
   .brief__row {
     display: grid;
-    grid-template-columns: 5.5rem 1fr;
+    grid-template-columns: 5.5rem 1fr auto;
     gap: 1rem;
     padding: 0.75rem 0;
     border-top: 1px solid var(--color-line);
@@ -525,6 +548,31 @@ const description = `Tell ${site.firstName} about your website, product or UI/UX
   }
   .brief__row:not([hidden]) {
     animation: field-in 0.4s var(--ease-out-expo);
+  }
+  .brief__clear {
+    display: grid;
+    place-items: center;
+    width: 1.5rem;
+    height: 1.5rem;
+    margin: -0.1rem -0.25rem 0 0;
+    border: 0;
+    border-radius: 999px;
+    background: none;
+    color: var(--color-subtle);
+    font-size: 1.05rem;
+    line-height: 1;
+    cursor: pointer;
+    transition:
+      background-color 0.2s var(--ease-out-quart),
+      color 0.2s var(--ease-out-quart);
+  }
+  .brief__clear:hover {
+    background: var(--color-line);
+    color: var(--color-fg);
+  }
+  .brief__clear:focus-visible {
+    outline: 2px solid var(--color-accent-ink);
+    outline-offset: 1px;
   }
   .brief__row dt {
     color: var(--color-muted);
@@ -794,6 +842,14 @@ const description = `Tell ${site.firstName} about your website, product or UI/UX
     cursor: pointer;
     list-style: none;
     border-radius: 16px;
+  }
+  .extras__count {
+    margin-left: 0.5rem;
+    font-weight: 400;
+    color: var(--color-accent-ink);
+  }
+  .extras__count:empty {
+    display: none;
   }
   .extras__summary::-webkit-details-marker {
     display: none;
@@ -1178,8 +1234,15 @@ const description = `Tell ${site.firstName} about your website, product or UI/UX
     // Optional single-choice pills (stage, timeline): click the selected one again to clear it.
     // Native radios can't be unticked, so remember which one was on before each click.
     const lastPicked = new Map<string, HTMLInputElement | null>();
-    extras.querySelectorAll<HTMLInputElement>('input[type="radio"]').forEach((radio) => {
-      if (radio.checked) lastPicked.set(radio.name, radio);
+    const deselectable = () => [...extras.querySelectorAll<HTMLInputElement>('input[type="radio"]')];
+    const syncPicked = () => {
+      lastPicked.clear();
+      deselectable().forEach((radio) => {
+        if (radio.checked) lastPicked.set(radio.name, radio);
+      });
+    };
+    syncPicked();
+    deselectable().forEach((radio) => {
       radio.addEventListener('click', () => {
         if (lastPicked.get(radio.name) === radio) {
           radio.checked = false;
@@ -1193,6 +1256,30 @@ const description = `Tell ${site.firstName} about your website, product or UI/UX
 
     /* ---------- Live brief (desktop) ---------- */
     const brief = document.querySelector<HTMLElement>('[data-brief]');
+
+    // × on an optional row clears that answer in the form too
+    const clearers: Record<string, () => void> = {
+      name: () => (field('name')!.value = ''),
+      stage: () => form.querySelectorAll<HTMLInputElement>('input[name="stage"]').forEach((r) => (r.checked = false)),
+      timeline: () =>
+        form.querySelectorAll<HTMLInputElement>('input[name="timeline"]').forEach((r) => (r.checked = false)),
+      budget: () => {
+        budgetSet.value = '';
+        budgetUnsure.checked = false;
+        syncBudget();
+      },
+      company: () => (field('company')!.value = ''),
+      link: () => (field('reference_link')!.value = ''),
+    };
+    brief?.querySelectorAll<HTMLButtonElement>('[data-brief-clear]').forEach((button) => {
+      button.addEventListener('click', () => {
+        clearers[button.dataset.briefClear ?? '']?.();
+        syncPicked();
+        // Same path as typing: saves the draft and redraws the brief
+        form.dispatchEvent(new Event('input', { bubbles: true }));
+      });
+    });
+
     const renderBrief = () => {
       if (!brief) return;
       const value = (name: string) => (field(name)?.value ?? '').trim();
@@ -1231,6 +1318,10 @@ const description = `Tell ${site.firstName} about your website, product or UI/UX
         }
         if (row.hasAttribute('data-optional')) row.hidden = !text;
       });
+
+      // Collapsed panel says how many answers it holds, so nothing hides in there
+      const added = [rows.stage, rows.timeline, rows.budget, rows.company, rows.link].filter(Boolean).length;
+      form.querySelector<HTMLElement>('[data-extras-count]')!.textContent = added ? `· ${added} added` : '';
 
       // Same checks the form uses, without showing errors
       const required = [
