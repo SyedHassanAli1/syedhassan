@@ -420,7 +420,7 @@ const description = `Tell ${site.firstName} about your website, product or UI/UX
                   <dd data-empty="Not written yet"></dd>
                 </div>
                 <div class="brief__row" data-brief-row="reply">
-                  <dt>Reply by</dt>
+                  <dt data-reply-label>Email</dt>
                   <dd data-empty="Not added yet"></dd>
                 </div>
                 <div class="brief__row" data-brief-row="name" data-optional hidden>
@@ -1478,7 +1478,7 @@ const description = `Tell ${site.firstName} about your website, product or UI/UX
           .filter(Boolean)
           .join(' · '),
         goal: goal.length > 140 ? `${goal.slice(0, 137)}…` : goal,
-        reply: contact ? `${channel()}: ${contact}` : '',
+        reply: contact,
         name: value('name'),
         stage: checked('stage'),
         timeline: checked('timeline'),
@@ -1486,6 +1486,8 @@ const description = `Tell ${site.firstName} about your website, product or UI/UX
         company: value('company'),
         link: value('reference_link'),
       };
+      // The row is labelled with the channel, so the value is just the address or number
+      brief.querySelector<HTMLElement>('[data-reply-label]')!.textContent = channel();
       Object.entries(rows).forEach(([key, text]) => {
         const row = brief.querySelector<HTMLElement>(`[data-brief-row="${key}"]`);
         const dd = row?.querySelector('dd');
@@ -1641,7 +1643,7 @@ const description = `Tell ${site.firstName} about your website, product or UI/UX
       const rows: [string, string][] = [
         ['Services', serviceLabels.join(', ')],
         ['Goal', summary.length > 160 ? `${summary.slice(0, 157)}…` : summary],
-        ['Reply by', `${channel()}: ${String(data.get(channel() === 'Email' ? 'email' : 'whatsapp') ?? '')}`],
+        [channel(), String(data.get(channel() === 'Email' ? 'email' : 'whatsapp') ?? '')],
       ];
       const list = confirm.querySelector<HTMLElement>('[data-confirm-summary]')!;
       rows.forEach(([term, value]) => {
