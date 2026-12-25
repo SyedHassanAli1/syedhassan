@@ -4,6 +4,7 @@ import '@fontsource-variable/geist-mono';
 import '../styles/global.css';
 import { site } from '../config/site';
 import Cursor from '../components/Cursor.astro';
+import Magnetic from '../components/Magnetic.astro';
 import WhatsAppButton from '../components/WhatsAppButton.astro';
 // Preloaded so headings render in Geist from the first paint (same hashed file the CSS uses)
 import geistLatin from '@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url';
@@ -98,8 +99,39 @@ const ogImageAlt = `${site.name}, ${site.seoRole}`;
     <slot />
 
     <script>
-      // Reveal [data-reveal] elements once, as they enter the viewport
-      const items = document.querySelectorAll<HTMLElement>('[data-reveal]');
+      // Split [data-split] headings into letters for the 3D flip-in.
+      // Screen readers get the original text; the letters are aria-hidden.
+      if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        document.querySelectorAll<HTMLElement>('[data-split]').forEach((heading) => {
+          let ci = 0;
+          [...heading.childNodes].forEach((node) => {
+            const text = node.nodeType === Node.TEXT_NODE ? node.textContent?.trim() : '';
+            if (!text) return;
+            const sr = document.createElement('span');
+            sr.className = 'sr-only';
+            sr.textContent = text;
+            const visual = document.createElement('span');
+            visual.setAttribute('aria-hidden', 'true');
+            text.split(/\s+/).forEach((word, wi, words) => {
+              const w = document.createElement('span');
+              w.className = 'split-word';
+              for (const ch of word) {
+                const c = document.createElement('span');
+                c.className = 'split-char';
+                c.textContent = ch;
+                c.style.setProperty('--ci', String(ci++));
+                w.append(c);
+              }
+              visual.append(w);
+              if (wi < words.length - 1) visual.append(' ');
+            });
+            node.replaceWith(sr, visual);
+          });
+        });
+      }
+
+      // Reveal [data-reveal] elements (and split headings) once, as they enter the viewport
+      const items = document.querySelectorAll<HTMLElement>('[data-reveal], [data-split]');
 
       if (!('IntersectionObserver' in window)) {
         items.forEach((el) => el.classList.add('is-revealed'));
@@ -117,10 +149,11 @@ const ogImageAlt = `${site.name}, ${site.seoRole}`;
         items.forEach((el) => observer.observe(el));
       }
     </script>
-    {
+{
       !minimal && (
         <>
           <WhatsAppButton />
+          <Magnetic />
           <Cursor />
         </>
       )

@@ -9,6 +9,7 @@ import { site, disciplines } from '../config/site';
   <div class="hero-canvas" aria-hidden="true">
     <div class="hero-canvas__grid"></div>
     <div class="hero-canvas__glow" data-hero-glow></div>
+    <canvas class="hero-canvas__terrain" data-hero-terrain></canvas>
   </div>
 
   <div class="container-x relative flex flex-1 flex-col">
@@ -223,5 +224,179 @@ import { site, disciplines } from '../config/site';
     });
     hero.addEventListener('pointerenter', () => hero.classList.add('is-pointer'));
     hero.addEventListener('pointerleave', () => hero.classList.remove('is-pointer'));
+  }
+
+  /* ---------------------------------------------------------------
+     3D dot surface: the same dot grid, drawn on a canvas so it can move.
+     Near the pointer the surface bulges toward you like a lens and the
+     dots turn lime; a click or tap sends a ripple across the grid.
+     At rest it is drawn exactly where the CSS grid sits, so nothing
+     changes until you interact. Skipped entirely with reduced motion.
+  ---------------------------------------------------------------- */
+  const canvas = document.querySelector<HTMLCanvasElement>('[data-hero-terrain]');
+  const backdrop = canvas?.parentElement;
+  const ctx = canvas?.getContext('2d');
+
+  if (hero && canvas && backdrop && ctx && !reduceMotion.matches) {
+    const GAP = 28;
+    const LENS = 120; // lens radius (px)
+    const SPEED = 0.62; // ripple speed (px per ms)
+    const LIFE = 1500; // ripple lifetime (ms)
+
+    let w = 0;
+    let h = 0;
+    let dots: Float32Array = new Float32Array(0);
+    let base = '';
+    let lime = '';
+    const pointer = { x: -9999, y: -9999, tx: -9999, ty: -9999, s: 0, ts: 0 };
+    const ripples: { x: number; y: number; t: number }[] = [];
+    let running = false;
+
+    const readColours = () => {
+      const css = getComputedStyle(document.documentElement);
+      base = css.getPropertyValue('--color-line-strong').trim() || '#4a4843';
+      lime = css.getPropertyValue('--color-accent-ink').trim() || '#d4f25c';
+    };
+
+    const layout = () => {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      w = backdrop.clientWidth;
+      h = backdrop.clientHeight;
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      // Match the CSS grid: tiles centred horizontally, from the top
+      const list: number[] = [];
+      const startX = (w / 2) % GAP;
+      for (let y = GAP / 2; y < h + GAP; y += GAP) {
+        for (let x = startX - GAP; x < w + GAP; x += GAP) list.push(x, y);
+      }
+      dots = new Float32Array(list);
+      draw(performance.now());
+    };
+
+    const draw = (now: number) => {
+      ctx.clearRect(0, 0, w, h);
+      const live = ripples.filter((r) => now - r.t < LIFE);
+      ripples.length = 0;
+      ripples.push(...live);
+
+      const quiet = [] as number[];
+      ctx.fillStyle = lime;
+      for (let i = 0; i < dots.length; i += 2) {
+        const x = dots[i];
+        const y = dots[i + 1];
+        let z = 0;
+        let ox = 0;
+        let oy = 0;
+
+        // Lens bulge around the pointer
+        if (pointer.s > 0.001) {
+          const dx = x - pointer.x;
+          const dy = y - pointer.y;
+          const k = pointer.s * Math.exp(-(dx * dx + dy * dy) / (2 * LENS * LENS));
+          z += k;
+          ox += dx * k * 0.32;
+          oy += dy * k * 0.32;
+        }
+
+        // Ripple rings travelling outward
+        for (const r of live) {
+          const age = now - r.t;
+          const dx = x - r.x;
+          const dy = y - r.y;
+          const d = Math.hypot(dx, dy) || 1;
+          const ring = (1 - age / LIFE) ** 2 * Math.exp(-((d - age * SPEED) ** 2) / (2 * 30 * 30));
+          z += ring;
+          ox += (dx / d) * ring * 9;
+          oy += (dy / d) * ring * 9 - ring * 7; // lift: reads as a wave rising toward you
+        }
+
+        if (z < 0.04) {
+          quiet.push(x, y);
+          continue;
+        }
+        const a = Math.min(z, 1);
+        ctx.globalAlpha = 0.35 + a * 0.6;
+        ctx.beginPath();
+        ctx.arc(x + ox, y + oy, 1.2 + a * 1.8, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Resting dots in one pass, same look as the CSS grid
+      ctx.globalAlpha = 0.45;
+      ctx.fillStyle = base;
+      ctx.beginPath();
+      for (let i = 0; i < quiet.length; i += 2) {
+        ctx.moveTo(quiet[i] + 1.2, quiet[i + 1]);
+        ctx.arc(quiet[i], quiet[i + 1], 1.2, 0, Math.PI * 2);
+      }
+      ctx.fill();
+      ctx.globalAlpha = 1;
+    };
+
+    const tick = (now: number) => {
+      pointer.x += (pointer.tx - pointer.x) * 0.16;
+      pointer.y += (pointer.ty - pointer.y) * 0.16;
+      pointer.s += (pointer.ts - pointer.s) * 0.08;
+      draw(now);
+      const settled = pointer.ts === 0 && pointer.s < 0.002 && ripples.length === 0;
+      if (settled) {
+        pointer.s = 0;
+        running = false;
+        draw(now);
+        return;
+      }
+      requestAnimationFrame(tick);
+    };
+    const wake = () => {
+      if (running) return;
+      running = true;
+      requestAnimationFrame(tick);
+    };
+
+    const local = (event: PointerEvent) => {
+      const r = backdrop.getBoundingClientRect();
+      return { x: event.clientX - r.left, y: event.clientY - r.top };
+    };
+
+    hero.addEventListener('pointermove', (event) => {
+      if (event.pointerType !== 'mouse' && event.pointerType !== 'pen') return;
+      const p = local(event);
+      if (pointer.ts === 0) {
+        pointer.x = p.x;
+        pointer.y = p.y;
+      }
+      pointer.tx = p.x;
+      pointer.ty = p.y;
+      pointer.ts = 1;
+      wake();
+    });
+    hero.addEventListener('pointerleave', () => {
+      pointer.ts = 0;
+      wake();
+    });
+    hero.addEventListener('pointerdown', (event) => {
+      const p = local(event);
+      ripples.push({ x: p.x, y: p.y, t: performance.now() });
+      if (ripples.length > 4) ripples.shift();
+      wake();
+    });
+
+    readColours();
+    layout();
+    backdrop.classList.add('has-terrain');
+    new ResizeObserver(layout).observe(backdrop);
+    new MutationObserver(() => {
+      readColours();
+      if (!running) draw(performance.now());
+    }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'class'] });
+
+    // One intro ripple from behind the headline, once it has landed
+    setTimeout(() => {
+      if (window.scrollY > h * 0.5) return;
+      ripples.push({ x: w * 0.28, y: h * 0.62, t: performance.now() });
+      wake();
+    }, 1300);
   }
 </script>

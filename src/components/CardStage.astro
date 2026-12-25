@@ -43,3 +43,41 @@ const sizes =
     ))
   }
 </div>
+
+<script>
+  // 3D depth on hover: feed the pointer position (-1..1) to the stage as
+  // --px / --py. CSS turns that into a gentle tilt plus per-screen parallax.
+  // Mouse and trackpad only; touch devices and reduced motion skip it.
+  const fine = window.matchMedia('(hover: hover) and (pointer: fine)');
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  document.querySelectorAll<HTMLElement>('.project-card').forEach((card) => {
+    const stage = card.querySelector<HTMLElement>('.stage');
+    const media = card.querySelector<HTMLElement>('.project-card__media');
+    if (!stage || !media) return;
+
+    let frame = 0;
+    const clamp = (v: number) => Math.max(-1, Math.min(1, v));
+
+    card.addEventListener('pointermove', (event) => {
+      if (!fine.matches || reduce.matches) return;
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        // Measure the untransformed media box, not the tilting stage
+        const r = media.getBoundingClientRect();
+        const x = clamp(((event.clientX - r.left) / r.width) * 2 - 1);
+        const y = clamp(((event.clientY - r.top) / r.height) * 2 - 1);
+        stage.style.setProperty('--px', x.toFixed(3));
+        stage.style.setProperty('--py', y.toFixed(3));
+        stage.classList.add('is-tracking');
+      });
+    });
+
+    card.addEventListener('pointerleave', () => {
+      cancelAnimationFrame(frame);
+      stage.style.setProperty('--px', '0');
+      stage.style.setProperty('--py', '0');
+      stage.classList.remove('is-tracking');
+    });
+  });
+</script>
