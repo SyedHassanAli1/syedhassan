@@ -11,3 +11,9 @@
   for = "/_astro/*"
   [headers.values]
     Cache-Control = "public, max-age=31536000, immutable"
+
+# Either spelling reaches the enquiry form (query strings such as ?service= carry over)
+[[redirects]]
+  from = "/enquire"
+  to = "/enquiry"
+  status = 301

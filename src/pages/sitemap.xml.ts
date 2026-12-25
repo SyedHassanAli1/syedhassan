@@ -16,6 +16,8 @@ export const GET: APIRoute = async ({ site: astroSite }) => {
 
   const urls = [
     new URL('/', base).href,
+    new URL('/enquiry', base).href,
+    new URL('/privacy', base).href,
     ...caseStudies.map((project) => new URL(`/work/${project.id}`, base).href),
   ];
 

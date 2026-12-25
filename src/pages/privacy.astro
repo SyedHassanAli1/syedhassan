@@ -1,0 +1,95 @@
+---
+/**
+ * Short, plain-language privacy note, linked from the enquiry form.
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import MinimalHeader from '../components/MinimalHeader.astro';
+import { site } from '../config/site';
+
+const updated = 'December 2026';
+---
+
+<BaseLayout
+  title={`Privacy note — ${site.name}`}
+  description={`How ${site.name} handles the details you share through this site.`}
+  minimal
+>
+  <MinimalHeader />
+  <main id="main" tabindex="-1" class="outline-none">
+    <article class="container-x py-12 sm:py-20">
+      <div class="privacy mx-auto max-w-[640px] lg:mx-0">
+        <p class="font-mono text-[12px] tracking-[0.08em] text-muted uppercase">Updated {updated}</p>
+        <h1 class="mt-4 text-[clamp(2.25rem,7vw,3.5rem)] leading-[1] font-medium tracking-[-0.04em] text-fg">
+          Privacy note<span class="text-accent-ink">.</span>
+        </h1>
+        <p class="lede">
+          This is a personal portfolio. I collect as little as possible, and only to reply to you.
+        </p>
+
+        <h2>What I collect</h2>
+        <p>
+          When you send an enquiry, I receive what you type into the form: what you need, your goal, how to reach you
+          (email or WhatsApp) and any optional details such as your name, company, budget or a link. I also note where
+          you came from (for example, a LinkedIn link) so I know which channels people use.
+        </p>
+
+        <h2>How I use it</h2>
+        <p>
+          Only to reply to your enquiry and to keep a simple record of our conversation. I never sell your details,
+          share them for marketing, or add you to a newsletter.
+        </p>
+
+        <h2>Where it’s stored</h2>
+        <p>
+          Form entries are handled by Netlify, which hosts this site, and arrive in my email inbox. I may keep a copy in
+          a private spreadsheet to track replies. Nobody else has access.
+        </p>
+
+        <h2>How long I keep it</h2>
+        <p>
+          Enquiries that don’t lead to a project are deleted within 12 months. If we work together, I keep what’s
+          needed for that project.
+        </p>
+
+        <h2>Cookies</h2>
+        <p>
+          This site doesn’t use tracking or advertising cookies. It remembers your light or dark theme choice in your
+          browser, and the form keeps a draft of your answers in your browser tab until you send it.
+        </p>
+
+        <h2>Your choices</h2>
+        <p>
+          Email <a href={`mailto:${site.email}`}>{site.email}</a> and I’ll show you what I hold, correct it, or delete
+          it.
+        </p>
+      </div>
+    </article>
+  </main>
+</BaseLayout>
+
+<style>
+  .lede {
+    margin-top: 1.25rem;
+    font-size: clamp(1.0625rem, 1.3vw, 1.25rem);
+    line-height: 1.55;
+    color: var(--color-muted);
+  }
+  h2 {
+    margin-top: 2.5rem;
+    font-size: 1.125rem;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    color: var(--color-fg);
+  }
+  p:not(.lede):not(:first-child) {
+    margin-top: 0.75rem;
+    font-size: 1rem;
+    line-height: 1.65;
+    color: var(--color-muted);
+  }
+  a {
+    color: var(--color-fg);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+</style>

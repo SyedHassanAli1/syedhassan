@@ -1,0 +1,31 @@
+---
+/**
+ * Slim header for focused pages (enquiry, privacy): a back link,
+ * the name mark and the theme switch. No navigation to distract.
+ */
+import ThemeToggle from './ThemeToggle.astro';
+import { site } from '../config/site';
+
+interface Props {
+  backHref?: string;
+  backLabel?: string;
+}
+
+const { backHref = '/', backLabel = 'Back to portfolio' } = Astro.props;
+---
+
+<header class="border-b border-line">
+  <div class="container-x flex h-[64px] items-center justify-between gap-4">
+    <a
+      href={backHref}
+      class="hit inline-flex min-h-11 items-center gap-2 text-[14px] text-muted transition-colors hover:text-fg"
+    >
+      <span aria-hidden="true">←</span>
+      {backLabel}
+    </a>
+    <div class="flex items-center gap-4">
+      <a href="/" class="text-[15px] font-medium tracking-[-0.01em] text-fg">{site.name}</a>
+      <ThemeToggle />
+    </div>
+  </div>
+</header>

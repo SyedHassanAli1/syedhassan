@@ -1,0 +1,1788 @@
+---
+/**
+ * /enquiry: a focused, form-only page for client enquiries (shared from
+ * LinkedIn, WhatsApp, etc.). Not linked from the homepage navigation.
+ *
+ * Submissions go to Netlify Forms: Netlify finds the form in the built HTML
+ * (data-netlify), stores each entry and emails it. No backend code.
+ *
+ * ?service= preselects an option, e.g. /enquiry?service=uiux
+ * (website, uiux, frontend, branding, design-systems, other, unsure).
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import MinimalHeader from '../components/MinimalHeader.astro';
+import LocalTime from '../components/LocalTime.astro';
+import Icon from '../components/Icon.astro';
+import { site } from '../config/site';
+
+/* Edit the trust line here. Only name organisations you have permission to mention. */
+const trustLine =
+  'Interfaces designed for organisations including Ministry of Finance, Dubai Now & UAE FA.';
+const replyLine = 'I reply within 1 business day (Mon–Fri, Dubai time).';
+
+const services = [
+  { value: 'website', label: 'Website design & build', hint: 'Landing pages, redesign, e-commerce, WordPress' },
+  { value: 'uiux', label: 'UI/UX & product design', hint: 'Mobile app, SaaS, dashboard' },
+  { value: 'frontend', label: 'Frontend build from Figma' },
+  { value: 'branding', label: 'Logo & branding' },
+  { value: 'other', label: 'Other', hint: 'UX audit, design system, AI interface' },
+  { value: 'unsure', label: 'I’m not sure yet' },
+];
+/* Follow-up questions per service. A question listed for several services is
+   asked once when any of them is chosen. All optional, one tap each. */
+const followups = [
+  { key: 'website_type', for: ['website'], label: 'New site or redesign?', options: ['New website', 'Redesign an existing site'] },
+  {
+    key: 'platform',
+    for: ['website', 'frontend'],
+    label: 'Preferred platform or tech',
+    options: ['WordPress', 'Shopify', 'React / Next.js', 'Custom build', 'No preference'],
+  },
+  { key: 'uiux_product', for: ['uiux'], label: 'What are we designing?', options: ['Mobile app', 'Web app / SaaS', 'Dashboard', 'Website UI'] },
+  { key: 'figma_ready', for: ['frontend'], label: 'How ready are the Figma files?', options: ['Complete', 'Partly done', 'Not started'] },
+  { key: 'branding_scope', for: ['branding'], label: 'What branding do you need?', options: ['Logo only', 'Logo + brand guidelines', 'Full brand identity'] },
+];
+const stages = ['Just an idea', 'Designs ready', 'Live product to improve', 'Not sure'];
+const timelines = ['As soon as possible', 'Within 1–2 months', 'Flexible / planning ahead', 'Not sure'];
+/* Budget slider: friendly steps per currency. Each step gets equal room on the
+   track, so a $50 project is as easy to pick as a $10k one. Last step means "or more". */
+const budgetSteps = {
+  USD: ['$25', '$50', '$100', '$250', '$500', '$1k', '$2.5k', '$5k', '$10k', '$25k+'],
+  AED: ['AED 100', 'AED 200', 'AED 400', 'AED 1k', 'AED 2k', 'AED 4k', 'AED 10k', 'AED 20k', 'AED 40k', 'AED 90k+'],
+  EUR: ['€25', '€50', '€100', '€250', '€500', '€1k', '€2.5k', '€5k', '€10k', '€25k+'],
+  GBP: ['£20', '£40', '£80', '£200', '£400', '£800', '£2k', '£4k', '£8k', '£20k+'],
+};
+const lastStep = budgetSteps.USD.length - 1;
+
+const title = `Start a project — ${site.name}`;
+const description = `Tell ${site.firstName} about your website, product or UI/UX project. A short form, and a reply within 1 business day.`;
+---
+
+<BaseLayout {title} {description} minimal>
+  <MinimalHeader />
+
+  <main id="main" tabindex="-1" class="outline-none">
+    <div class="container-x py-8 sm:py-14 lg:py-20">
+      <div class="enquiry-layout">
+        <div class="mx-auto w-full max-w-[600px] lg:mx-0 lg:max-w-[680px]" data-enquiry>
+          <!-- Intro: kept short so question 1 is visible on a phone without scrolling -->
+          <h1
+            class="text-[clamp(2.25rem,7vw,3.5rem)] leading-[1] font-medium tracking-[-0.04em] text-fg"
+            data-enquiry-title
+          >
+            Start a project<span class="text-accent-ink">.</span>
+          </h1>
+          <p class="mt-3 max-w-[52ch] text-[15px] leading-[1.5] text-pretty text-muted sm:mt-4 sm:text-[16px]">
+            {trustLine} {replyLine}
+          </p>
+
+          <form
+            name="enquiry"
+            method="POST"
+            data-netlify="true"
+            netlify-honeypot="website_url_confirm"
+            class="enquiry-form mt-7 sm:mt-10"
+            novalidate
+            data-enquiry-form
+          >
+            <input type="hidden" name="form-name" value="enquiry" />
+            <!-- Filled by the script on submit -->
+            <input type="hidden" name="subject" value="New project enquiry" />
+            <input type="hidden" name="reference_id" value="" />
+            <input type="hidden" name="submitted_at" value="" />
+            <input type="hidden" name="services_selected" value="" />
+            <input type="hidden" name="budget" value="" />
+            <input type="hidden" name="utm_source" value="" />
+            <input type="hidden" name="utm_medium" value="" />
+            <input type="hidden" name="utm_campaign" value="" />
+            <input type="hidden" name="referrer" value="" />
+            <!-- Honeypot: hidden from people, bots fill it and Netlify drops the entry -->
+            <p class="enquiry-honeypot" aria-hidden="true">
+              <label>Leave this empty <input name="website_url_confirm" tabindex="-1" autocomplete="off" /></label>
+            </p>
+
+            <!-- 1. Services -->
+            <fieldset class="field" data-field="service" aria-describedby="service-error">
+              <legend class="field__label">What do you need help with?</legend>
+              <p class="field__help" id="service-help">Choose all that apply.</p>
+              <div class="service-grid mt-3">
+                {
+                  services.map((s) => (
+                    <label class="pill pill--check">
+                      <input type="checkbox" name="service" value={s.value} data-label={s.label} />
+                      <span class="pill__text">
+                        {s.label}
+                        {s.hint && <span class="pill__hint">{s.hint}</span>}
+                      </span>
+                    </label>
+                  ))
+                }
+              </div>
+              <p class="field__error" id="service-error" data-error hidden></p>
+
+              <div class="reveal-field" data-other-detail hidden>
+                <label class="field__label mt-5 block" for="service_other_detail">
+                  <span data-other-label>Briefly, what kind of project is it?</span>
+                  <span class="field__optional">Optional</span>
+                </label>
+                <input
+                  class="input mt-2"
+                  type="text"
+                  id="service_other_detail"
+                  name="service_other_detail"
+                  maxlength="100"
+                  placeholder="For example, an online store for my bakery"
+                  aria-describedby="service_other_detail-count service_other_detail-error"
+                  data-counted
+                />
+                <div class="field__meta">
+                  <p class="field__error" id="service_other_detail-error" data-error hidden></p>
+                  <span class="field__count" id="service_other_detail-count" data-count-for="service_other_detail"
+                    >0 / 100</span
+                  >
+                </div>
+              </div>
+            </fieldset>
+
+            <!-- Follow-ups for the chosen services (shown by the script) -->
+            <div class="followups" data-followups hidden>
+              <p class="font-mono text-[12px] tracking-[0.08em] text-muted uppercase">
+                A few quick details <span class="normal-case tracking-normal">· optional</span>
+              </p>
+              {
+                followups.map((q) => (
+                  <fieldset class="field followup" data-followup={q.key} data-for={q.for.join(' ')} hidden>
+                    <legend class="field__label field__label--sub">{q.label}</legend>
+                    <div class="mt-3 flex flex-wrap gap-2">
+                      {q.options.map((option) => (
+                        <label class="pill">
+                          <input type="radio" name={q.key} value={option} />
+                          <span class="pill__text">{option}</span>
+                        </label>
+                      ))}
+                    </div>
+                  </fieldset>
+                ))
+              }
+            </div>
+
+            <!-- 2. Goal -->
+            <div class="field" data-field="summary">
+              <label class="field__label" for="summary">What are you trying to achieve?</label>
+              <p class="field__help" id="summary-help">
+                A sentence or two is plenty. For example, “Redesign our checkout to reduce drop-off” or “Build our
+                marketing site from existing Figma files.”
+              </p>
+              <textarea
+                class="input input--area mt-3"
+                id="summary"
+                name="summary"
+                rows="4"
+                required
+                minlength="10"
+                maxlength="300"
+                aria-describedby="summary-help summary-count summary-error"
+                data-counted></textarea>
+              <div class="field__meta">
+                <p class="field__error" id="summary-error" data-error hidden></p>
+                <span class="field__count" id="summary-count" data-count-for="summary">0 / 300</span>
+              </div>
+            </div>
+
+            <!-- 3. Reply channel -->
+            <fieldset class="field" data-field="contact">
+              <legend class="field__label">Where should I reply?</legend>
+              <div class="segmented mt-3" role="radiogroup" aria-label="Reply by">
+                <label class="segmented__option">
+                  <input type="radio" name="contact_channel" value="Email" checked />
+                  <span>Email</span>
+                </label>
+                <label class="segmented__option">
+                  <input type="radio" name="contact_channel" value="WhatsApp" />
+                  <span>WhatsApp</span>
+                </label>
+              </div>
+
+              <div class="mt-4" data-contact="Email">
+                <label class="field__label field__label--sub" for="email">Your email address</label>
+                <input
+                  class="input mt-2"
+                  type="email"
+                  id="email"
+                  name="email"
+                  maxlength="254"
+                  autocomplete="email"
+                  inputmode="email"
+                  aria-describedby="email-error"
+                />
+                <p class="field__error" id="email-error" data-error hidden></p>
+              </div>
+              <div class="mt-4" data-contact="WhatsApp" hidden>
+                <label class="field__label field__label--sub" for="whatsapp">Your WhatsApp number</label>
+                <p class="field__help" id="whatsapp-help">Include your country code.</p>
+                <input
+                  class="input mt-2"
+                  type="tel"
+                  id="whatsapp"
+                  name="whatsapp"
+                  maxlength="20"
+                  autocomplete="tel"
+                  inputmode="tel"
+                  placeholder="+971 50 123 4567"
+                  aria-describedby="whatsapp-help whatsapp-error"
+                />
+                <p class="field__error" id="whatsapp-error" data-error hidden></p>
+              </div>
+            </fieldset>
+
+            <!-- 4. Name -->
+            <div class="field">
+              <label class="field__label" for="name">Your name <span class="field__optional">Optional</span></label>
+              <input class="input mt-2" type="text" id="name"
+                name="name"
+                autocomplete="name"
+                maxlength="60"
+                aria-describedby="name-error"
+              />
+              <p class="field__error" id="name-error" data-error hidden></p>
+            </div>
+
+            <!-- Optional details -->
+            <details class="extras" data-extras>
+              <summary class="extras__summary">
+                <span
+                  >Add optional details <span class="text-muted">(timing, budget, links)</span><span
+                    class="extras__count"
+                    data-extras-count></span
+                  ></span
+                >
+                <Icon name="arrow-down" size={16} class="extras__icon" />
+              </summary>
+
+              <div class="extras__body">
+                <fieldset class="field">
+                  <legend class="field__label">Project stage</legend>
+                  <div class="mt-3 flex flex-wrap gap-2">
+                    {
+                      stages.map((v) => (
+                        <label class="pill">
+                          <input type="radio" name="stage" value={v} />
+                          <span class="pill__text">{v}</span>
+                        </label>
+                      ))
+                    }
+                  </div>
+                </fieldset>
+
+                <fieldset class="field">
+                  <legend class="field__label">Target timeline</legend>
+                  <div class="mt-3 flex flex-wrap gap-2">
+                    {
+                      timelines.map((v) => (
+                        <label class="pill">
+                          <input type="radio" name="timeline" value={v} />
+                          <span class="pill__text">{v}</span>
+                        </label>
+                      ))
+                    }
+                  </div>
+                </fieldset>
+
+                <fieldset class="field">
+                  <legend class="field__label">Rough budget</legend>
+                  <div class="mt-3 flex items-center gap-3">
+                    <label class="field__help !mt-0" for="budget_currency">Currency</label>
+                    <select class="input input--select" id="budget_currency" name="budget_currency">
+                      {Object.keys(budgetSteps).map((c) => <option value={c}>{c}</option>)}
+                    </select>
+                  </div>
+
+                  <div class="budget mt-5" data-budget data-steps={JSON.stringify(budgetSteps)}>
+                    <p class="budget__value" aria-hidden="true" data-budget-value>Drag to set a rough budget</p>
+                    <input
+                      class="budget__range"
+                      type="range"
+                      id="budget_slider"
+                      name="budget_step"
+                      min="0"
+                      max={lastStep}
+                      step="1"
+                      value="4"
+                      aria-label="Rough budget"
+                      aria-valuetext="Not set"
+                      aria-describedby="budget-help"
+                      data-budget-range
+                    />
+                    <input type="hidden" name="budget_set" value="" data-budget-set />
+                    <div class="budget__ends" aria-hidden="true">
+                      <span data-budget-min>{budgetSteps.USD[0]}</span>
+                      <span data-budget-max>{budgetSteps.USD[lastStep]}</span>
+                    </div>
+                  </div>
+
+                  <label class="pill mt-4">
+                    <input type="checkbox" name="budget_unsure" value="Not sure / need help estimating" data-budget-unsure />
+                    <span class="pill__text">Not sure / need help estimating</span>
+                  </label>
+                  <p class="field__help" id="budget-help">A rough figure is fine. You can change it any time.</p>
+                </fieldset>
+
+                <div class="field">
+                  <label class="field__label" for="company">
+                    Company / organisation <span class="field__optional">Optional</span>
+                  </label>
+                  <input class="input mt-2" type="text" id="company"
+                    name="company"
+                    autocomplete="organization"
+                    maxlength="80"
+                    aria-describedby="company-error"
+                  />
+                  <p class="field__error" id="company-error" data-error hidden></p>
+                </div>
+
+                <div class="field">
+                  <label class="field__label" for="reference_link">
+                    Current website or reference link <span class="field__optional">Optional</span>
+                  </label>
+                  <p class="field__help" id="link-help">A website, Figma, Drive or Notion link all work.</p>
+                  <input
+                    class="input mt-2"
+                    type="text"
+                    id="reference_link"
+                    name="reference_link"
+                    maxlength="200"
+                    inputmode="url"
+                    autocapitalize="off"
+                    spellcheck="false"
+                    placeholder="example.com"
+                    aria-describedby="link-help reference_link-error"
+                  />
+                  <p class="field__error" id="reference_link-error" data-error hidden></p>
+                </div>
+              </div>
+            </details>
+
+            <div class="mt-8">
+              <button type="submit" class="btn-primary enquiry-submit" data-submit>
+                <span data-submit-label>Send project enquiry</span>
+                <Icon name="arrow-up-right" class="arrow-shift arrow-shift--diag" />
+              </button>
+              <p class="mt-4 text-[13px] leading-[1.55] text-muted">
+                Your details are used only to reply to this enquiry. They are never sold or added to a newsletter.
+                See my <a href="/privacy" class="link-line text-fg">privacy note</a>.
+              </p>
+              <p class="field__error mt-4" role="status" aria-live="polite" data-form-status></p>
+            </div>
+          </form>
+
+          <!-- Confirmation, shown in place of the form after a successful send -->
+          <section class="confirm" data-confirm hidden aria-labelledby="confirm-title">
+            <p class="font-mono text-[12px] tracking-[0.08em] text-muted uppercase">
+              Reference <span class="text-fg" data-confirm-ref></span>
+            </p>
+            <h2
+              id="confirm-title"
+              class="mt-4 text-[clamp(1.75rem,5vw,2.5rem)] leading-[1.05] font-medium tracking-[-0.03em] text-fg outline-none"
+              tabindex="-1"
+            >
+              Thanks, your enquiry is in<span class="text-accent-ink">.</span>
+            </h2>
+            <dl class="confirm__summary" data-confirm-summary></dl>
+            <p class="mt-6 text-[15px] leading-[1.55] text-muted">
+              I’ll review this and reply within 1 business day (Mon–Fri, Dubai time).
+            </p>
+            <p class="mt-3 text-[15px] leading-[1.55] text-muted">
+              Forgot a link? Email me at{' '}
+              <a href={`mailto:${site.email}`} class="link-line text-fg">{site.email}</a> with your reference ID.
+            </p>
+            <a href="/#work" class="btn-outline mt-8">
+              <span aria-hidden="true">←</span> Back to selected work
+            </a>
+          </section>
+        </div>
+
+        <!-- Desktop side note -->
+        <!-- Desktop: a live summary of the brief, filled in as the form is answered -->
+        <aside class="hidden lg:block" aria-label="Your brief and contact details">
+          <div class="brief" data-brief>
+            <div class="brief__card">
+              <div class="flex items-center justify-between gap-4">
+                <p class="text-[17px] font-medium tracking-[-0.01em] text-fg">Your brief</p>
+                <p class="brief__status" data-brief-status>Draft</p>
+              </div>
+              <div class="brief__progress" aria-hidden="true">
+                <span data-brief-bar></span>
+              </div>
+              <p class="mt-2 text-[13px] text-muted" data-brief-count>0 of 3 required answers</p>
+              <p class="brief__missing" data-brief-missing></p>
+
+              <dl class="brief__list">
+                <div class="brief__row" data-brief-row="services">
+                  <dt>Services</dt>
+                  <dd data-empty="Not chosen yet"></dd>
+                </div>
+                <div class="brief__row" data-brief-row="details" data-optional hidden>
+                  <dt>Details</dt>
+                  <dd></dd>
+                  <button type="button" class="brief__clear" data-brief-clear="details" aria-label="Clear details">
+                    <span aria-hidden="true">×</span>
+                  </button>
+                </div>
+                <div class="brief__row" data-brief-row="goal">
+                  <dt>Goal</dt>
+                  <dd data-empty="Not written yet"></dd>
+                </div>
+                <div class="brief__row" data-brief-row="reply">
+                  <dt data-reply-label>Email</dt>
+                  <dd data-empty="Not added yet"></dd>
+                </div>
+                <div class="brief__row" data-brief-row="name" data-optional hidden>
+                  <dt>Name</dt>
+                  <dd></dd>
+                  <button type="button" class="brief__clear" data-brief-clear="name" aria-label="Clear name">
+                    <span aria-hidden="true">×</span>
+                  </button>
+                </div>
+                <div class="brief__row" data-brief-row="stage" data-optional hidden>
+                  <dt>Stage</dt>
+                  <dd></dd>
+                  <button type="button" class="brief__clear" data-brief-clear="stage" aria-label="Clear project stage">
+                    <span aria-hidden="true">×</span>
+                  </button>
+                </div>
+                <div class="brief__row" data-brief-row="timeline" data-optional hidden>
+                  <dt>Timeline</dt>
+                  <dd></dd>
+                  <button type="button" class="brief__clear" data-brief-clear="timeline" aria-label="Clear timeline">
+                    <span aria-hidden="true">×</span>
+                  </button>
+                </div>
+                <div class="brief__row" data-brief-row="budget" data-optional hidden>
+                  <dt>Budget</dt>
+                  <dd></dd>
+                  <button type="button" class="brief__clear" data-brief-clear="budget" aria-label="Clear budget">
+                    <span aria-hidden="true">×</span>
+                  </button>
+                </div>
+                <div class="brief__row" data-brief-row="company" data-optional hidden>
+                  <dt>Company</dt>
+                  <dd></dd>
+                  <button type="button" class="brief__clear" data-brief-clear="company" aria-label="Clear company">
+                    <span aria-hidden="true">×</span>
+                  </button>
+                </div>
+                <div class="brief__row" data-brief-row="link" data-optional hidden>
+                  <dt>Link</dt>
+                  <dd></dd>
+                  <button type="button" class="brief__clear" data-brief-clear="link" aria-label="Clear link">
+                    <span aria-hidden="true">×</span>
+                  </button>
+                </div>
+              </dl>
+            </div>
+
+            <div class="brief__next">
+              <p class="font-mono text-[12px] tracking-[0.08em] text-muted uppercase">What happens next</p>
+              <ol class="brief__steps">
+                <li><span>01</span>You send your brief</li>
+                <li><span>02</span>I reply within 1 business day</li>
+                <li><span>03</span>A short call to understand the details</li>
+                <li><span>04</span>You get a clear proposal and timeline</li>
+              </ol>
+            </div>
+
+            <div class="brief__contact">
+              <p>
+                Dubai, {site.timeZoneLabel} ·{' '}
+                <LocalTime class="tabular-nums" />
+              </p>
+              <p class="mt-1">
+                Prefer email?{' '}
+                <a href={`mailto:${site.email}`} class="link-line text-fg">{site.email}</a>
+              </p>
+              <button
+                type="button"
+                class="mt-2 inline-flex min-h-10 cursor-pointer items-center gap-2 text-[13px] text-muted transition-colors hover:text-fg"
+                data-copy={site.email}
+              >
+                <Icon name="copy" size={14} />
+                <span data-copy-label>Copy email</span>
+              </button>
+              <p class="sr-only" aria-live="polite" data-copy-status></p>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </main>
+</BaseLayout>
+
+<style>
+  /* Desktop: form on the left, live brief on the right */
+  @media (min-width: 1024px) {
+    .enquiry-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 680px) minmax(340px, 440px);
+      justify-content: space-between;
+      gap: 4rem;
+    }
+  }
+
+  /* Services: tidy two-column grid from small screens up */
+  .service-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  @media (min-width: 640px) {
+    .service-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .service-grid .pill {
+      width: 100%;
+    }
+  }
+
+  /* Live brief card */
+  .brief {
+    position: sticky;
+    top: 2.5rem;
+  }
+  .brief__card {
+    padding: 1.5rem;
+    border: 1px solid var(--color-line);
+    border-radius: 20px;
+    background: var(--color-raised);
+  }
+  .brief__status {
+    padding: 0.25rem 0.625rem;
+    border: 1px solid var(--color-line);
+    border-radius: 999px;
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-muted);
+    transition:
+      background-color 0.3s var(--ease-out-quart),
+      color 0.3s var(--ease-out-quart),
+      border-color 0.3s var(--ease-out-quart);
+  }
+  .brief.is-ready .brief__status {
+    border-color: var(--color-accent);
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+  }
+  .brief__progress {
+    height: 4px;
+    margin-top: 1.25rem;
+    border-radius: 999px;
+    background: var(--color-line);
+    overflow: hidden;
+  }
+  .brief__progress span {
+    display: block;
+    width: 0;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--color-accent);
+    transition: width 0.5s var(--ease-out-expo);
+  }
+  .brief__missing {
+    margin-top: 0.25rem;
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    color: var(--color-muted);
+  }
+  .brief__missing:empty {
+    display: none;
+  }
+  .brief__missing :global(button) {
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    color: var(--color-fg);
+    text-decoration: underline;
+    text-decoration-color: var(--color-line-strong);
+    text-underline-offset: 3px;
+    cursor: pointer;
+  }
+  .brief__missing :global(button:hover) {
+    text-decoration-color: currentColor;
+  }
+  .brief__list {
+    margin-top: 1.25rem;
+  }
+  /* Each row draws the line above itself, so no line ever trails the last
+     visible row, however many optional rows are hidden after it */
+  .brief__row {
+    display: grid;
+    grid-template-columns: 5.5rem 1fr auto;
+    gap: 1rem;
+    padding: 0.75rem 0;
+    border-top: 1px solid var(--color-line);
+    font-size: 0.875rem;
+    line-height: 1.5;
+  }
+  .brief__row:not([hidden]) {
+    animation: field-in 0.4s var(--ease-out-expo);
+  }
+  .brief__clear {
+    display: grid;
+    place-items: center;
+    width: 1.5rem;
+    height: 1.5rem;
+    margin: -0.1rem -0.25rem 0 0;
+    border: 0;
+    border-radius: 999px;
+    background: none;
+    color: var(--color-subtle);
+    font-size: 1.05rem;
+    line-height: 1;
+    cursor: pointer;
+    transition:
+      background-color 0.2s var(--ease-out-quart),
+      color 0.2s var(--ease-out-quart);
+  }
+  .brief__clear:hover {
+    background: var(--color-line);
+    color: var(--color-fg);
+  }
+  .brief__clear:focus-visible {
+    outline: 2px solid var(--color-accent-ink);
+    outline-offset: 1px;
+  }
+  .brief__row dt {
+    color: var(--color-muted);
+  }
+  .brief__row dd {
+    margin: 0;
+    min-width: 0;
+    color: var(--color-fg);
+    overflow-wrap: anywhere;
+  }
+  .brief__row dd:empty::before {
+    content: attr(data-empty);
+    color: var(--color-subtle);
+  }
+  .brief__row dd.is-flash {
+    animation: brief-flash 0.8s var(--ease-out-expo);
+  }
+  @keyframes brief-flash {
+    from {
+      color: var(--color-accent-ink);
+    }
+  }
+  .brief__next {
+    margin-top: 1.75rem;
+    padding: 0 0.25rem;
+  }
+  .brief__steps {
+    margin-top: 0.875rem;
+    list-style: none;
+    padding: 0;
+    font-size: 0.875rem;
+    line-height: 1.5;
+    color: var(--color-fg);
+  }
+  .brief__steps li {
+    display: flex;
+    gap: 0.875rem;
+    padding: 0.4rem 0;
+  }
+  .brief__steps span {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    line-height: 1.75;
+    color: var(--color-subtle);
+  }
+  .brief__contact {
+    margin-top: 1.5rem;
+    padding: 1.25rem 0.25rem 0;
+    border-top: 1px solid var(--color-line);
+    font-size: 0.875rem;
+    line-height: 1.6;
+    color: var(--color-muted);
+  }
+
+  .enquiry-form {
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+  }
+  .field {
+    min-width: 0;
+    border: 0;
+    padding: 0;
+    margin: 0;
+  }
+  .field__label {
+    display: block;
+    font-size: 1rem;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    color: var(--color-fg);
+  }
+  .field__label--sub {
+    font-size: 0.9375rem;
+  }
+  .field__optional {
+    margin-left: 0.35rem;
+    font-size: 0.8125rem;
+    font-weight: 400;
+    color: var(--color-subtle);
+  }
+  .field__help {
+    margin-top: 0.35rem;
+    font-size: 0.875rem;
+    line-height: 1.5;
+    color: var(--color-muted);
+  }
+  .field__error {
+    margin-top: 0.5rem;
+    font-size: 0.875rem;
+    line-height: 1.45;
+    color: #e5484d;
+  }
+  :global(:root[data-theme='light']) .field__error {
+    color: #c62a2f;
+  }
+  .field__error:empty {
+    display: none;
+  }
+  /* Error on the left, character count on the right */
+  .field__meta {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+  .field__meta .field__error {
+    flex: 1;
+  }
+  .field__count {
+    margin-top: 0.5rem;
+    margin-left: auto;
+    font-size: 0.8125rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-subtle);
+    transition: color 0.2s var(--ease-out-quart);
+  }
+  .field__count.is-near {
+    color: var(--color-accent-ink);
+  }
+  .field__count.is-full {
+    color: #e5484d;
+  }
+
+  /* Text inputs */
+  .input {
+    display: block;
+    width: 100%;
+    min-height: 48px;
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--color-line);
+    border-radius: 12px;
+    background: var(--color-raised);
+    color: var(--color-fg);
+    font-size: 1rem; /* 16px stops iOS zooming in on focus */
+    line-height: 1.4;
+    transition:
+      border-color 0.2s var(--ease-out-quart),
+      box-shadow 0.2s var(--ease-out-quart);
+  }
+  .input::placeholder {
+    color: var(--color-subtle);
+  }
+  .input:hover {
+    border-color: var(--color-line-strong);
+  }
+  .input:focus {
+    outline: none;
+    border-color: var(--color-fg);
+    box-shadow: 0 0 0 3px color-mix(in oklab, var(--color-accent-ink) 35%, transparent);
+  }
+  .input[aria-invalid='true'] {
+    border-color: #e5484d;
+  }
+  .input--area {
+    min-height: 7.5rem;
+    resize: vertical;
+  }
+  .input--select {
+    width: auto;
+    min-height: 44px;
+    padding: 0.5rem 2.25rem 0.5rem 0.875rem;
+    appearance: none;
+    cursor: pointer;
+    background-image: linear-gradient(45deg, transparent 50%, currentColor 50%),
+      linear-gradient(135deg, currentColor 50%, transparent 50%);
+    background-position:
+      calc(100% - 18px) 52%,
+      calc(100% - 13px) 52%;
+    background-size: 5px 5px;
+    background-repeat: no-repeat;
+  }
+
+  /* Pills: real checkboxes/radios, visually hidden, styled through the label */
+  .pill {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0.5rem 1rem;
+    border: 1px solid var(--color-line);
+    border-radius: 999px;
+    background: var(--color-raised);
+    color: var(--color-fg);
+    font-size: 0.9375rem;
+    line-height: 1.3;
+    cursor: pointer;
+    user-select: none;
+    transition:
+      border-color 0.2s var(--ease-out-quart),
+      background-color 0.2s var(--ease-out-quart),
+      color 0.2s var(--ease-out-quart);
+  }
+  .pill--check {
+    border-radius: 14px;
+    padding-block: 0.625rem;
+  }
+  .pill input {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+    pointer-events: none;
+  }
+  .pill__text {
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+  }
+  .pill__hint {
+    font-size: 0.8125rem;
+    color: var(--color-muted);
+  }
+  .pill:hover {
+    border-color: var(--color-line-strong);
+  }
+  .pill:has(input:checked) {
+    border-color: var(--color-accent);
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+  }
+  .pill:has(input:checked) .pill__hint {
+    color: color-mix(in oklab, var(--color-on-accent) 72%, transparent);
+  }
+  .pill:has(input:focus-visible),
+  .segmented__option:has(input:focus-visible) {
+    outline: 2px solid var(--color-accent-ink);
+    outline-offset: 2px;
+  }
+
+  /* Email | WhatsApp switch */
+  .segmented {
+    display: inline-flex;
+    padding: 4px;
+    border: 1px solid var(--color-line);
+    border-radius: 999px;
+    background: var(--color-raised);
+  }
+  .segmented__option {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 40px;
+    min-width: 7rem;
+    padding: 0 1.125rem;
+    border-radius: 999px;
+    font-size: 0.9375rem;
+    color: var(--color-muted);
+    cursor: pointer;
+    transition:
+      background-color 0.2s var(--ease-out-quart),
+      color 0.2s var(--ease-out-quart);
+  }
+  .segmented__option input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .segmented__option:has(input:checked) {
+    background: var(--color-fg);
+    color: var(--color-ink);
+  }
+
+  /* Conditional "other" field fades in */
+  .reveal-field:not([hidden]) {
+    animation: field-in 0.4s var(--ease-out-expo);
+  }
+  @keyframes field-in {
+    from {
+      opacity: 0;
+      transform: translateY(-4px);
+    }
+  }
+
+  /* Follow-up questions for the chosen services */
+  .followups {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    margin-top: -0.75rem;
+    padding: 1.25rem;
+    border: 1px solid var(--color-line);
+    border-radius: 16px;
+  }
+  .followups:not([hidden]),
+  .followup:not([hidden]) {
+    animation: field-in 0.4s var(--ease-out-expo);
+  }
+
+  /* Optional details panel */
+  .extras {
+    border: 1px solid var(--color-line);
+    border-radius: 16px;
+  }
+  .extras__summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-height: 56px;
+    padding: 0.75rem 1.25rem;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    color: var(--color-fg);
+    cursor: pointer;
+    list-style: none;
+    border-radius: 16px;
+  }
+  .extras__count {
+    margin-left: 0.5rem;
+    font-weight: 400;
+    color: var(--color-accent-ink);
+  }
+  .extras__count:empty {
+    display: none;
+  }
+  .extras__summary::-webkit-details-marker {
+    display: none;
+  }
+  .extras__summary:focus-visible {
+    outline: 2px solid var(--color-accent-ink);
+    outline-offset: 2px;
+  }
+  .extras :global(.extras__icon) {
+    flex: none;
+    transition: transform 0.3s var(--ease-out-expo);
+  }
+  .extras[open] :global(.extras__icon) {
+    transform: rotate(180deg);
+  }
+  .extras__body {
+    display: flex;
+    flex-direction: column;
+    gap: 1.75rem;
+    padding: 0.5rem 1.25rem 1.5rem;
+  }
+
+  /* Budget slider */
+  .budget__value {
+    font-size: 1.5rem;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    color: var(--color-muted);
+    font-variant-numeric: tabular-nums;
+    transition: color 0.2s var(--ease-out-quart);
+  }
+  .budget.is-set .budget__value {
+    color: var(--color-fg);
+  }
+  .budget.is-off {
+    opacity: 0.4;
+  }
+  .budget__range {
+    --fill: 0%;
+    display: block;
+    width: 100%;
+    height: 44px; /* comfortable touch target */
+    margin-top: 0.5rem;
+    background: transparent;
+    appearance: none;
+    -webkit-appearance: none;
+    cursor: pointer;
+  }
+  .budget__range:disabled {
+    cursor: not-allowed;
+  }
+  .budget__range::-webkit-slider-runnable-track {
+    height: 6px;
+    border-radius: 999px;
+    background: linear-gradient(to right, var(--color-accent) var(--fill), var(--color-line) var(--fill));
+  }
+  .budget__range::-moz-range-track {
+    height: 6px;
+    border-radius: 999px;
+    background: linear-gradient(to right, var(--color-accent) var(--fill), var(--color-line) var(--fill));
+  }
+  .budget__range::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 28px;
+    height: 28px;
+    margin-top: -11px;
+    border-radius: 50%;
+    border: 2px solid var(--color-fg);
+    background: var(--color-ink);
+    box-shadow: 0 2px 10px rgb(0 0 0 / 0.25);
+    transition:
+      transform 0.2s var(--ease-out-quart),
+      background-color 0.2s var(--ease-out-quart);
+  }
+  .budget__range::-moz-range-thumb {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: 2px solid var(--color-fg);
+    background: var(--color-ink);
+    box-shadow: 0 2px 10px rgb(0 0 0 / 0.25);
+  }
+  .budget.is-set .budget__range::-webkit-slider-thumb {
+    border-color: var(--color-accent);
+    background: var(--color-accent);
+  }
+  .budget.is-set .budget__range::-moz-range-thumb {
+    border-color: var(--color-accent);
+    background: var(--color-accent);
+  }
+  .budget__range:active::-webkit-slider-thumb {
+    transform: scale(1.12);
+  }
+  .budget__range:focus-visible {
+    outline: none;
+  }
+  .budget__range:focus-visible::-webkit-slider-thumb {
+    outline: 2px solid var(--color-accent-ink);
+    outline-offset: 3px;
+  }
+  .budget__range:focus-visible::-moz-range-thumb {
+    outline: 2px solid var(--color-accent-ink);
+    outline-offset: 3px;
+  }
+  .budget__ends {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.8125rem;
+    color: var(--color-subtle);
+  }
+
+  .enquiry-submit {
+    width: 100%;
+    min-height: 48px;
+    justify-content: center;
+    cursor: pointer;
+  }
+  .enquiry-submit:disabled {
+    opacity: 0.6;
+    cursor: progress;
+  }
+  @media (min-width: 640px) {
+    .enquiry-submit {
+      width: auto;
+    }
+  }
+
+  .enquiry-honeypot {
+    position: absolute;
+    left: -9999px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+
+  /* Confirmation card */
+  .confirm {
+    margin-top: 2rem;
+    padding: 1.75rem;
+    border: 1px solid var(--color-line);
+    border-radius: 20px;
+    background: var(--color-raised);
+  }
+  .confirm__summary {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0.5rem 1.25rem;
+    margin-top: 1.5rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--color-line);
+    font-size: 0.9375rem;
+    line-height: 1.5;
+  }
+  .confirm__summary :global(dt) {
+    color: var(--color-muted);
+  }
+  .confirm__summary :global(dd) {
+    margin: 0;
+    color: var(--color-fg);
+    overflow-wrap: anywhere;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .reveal-field:not([hidden]),
+    .followups:not([hidden]),
+    .followup:not([hidden]),
+    .brief__row:not([hidden]),
+    .brief__row dd.is-flash {
+      animation: none;
+    }
+    .brief__progress span,
+    .brief__status {
+      transition: none;
+    }
+    .extras :global(.extras__icon),
+    .pill,
+    .input,
+    .segmented__option {
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('[data-enquiry-form]');
+  const DRAFT_KEY = 'enquiry-draft-v1';
+
+  if (form) {
+    const $ = <T extends Element = HTMLInputElement>(sel: string) => form.querySelector<T>(sel)!;
+    const field = (name: string) => form.elements.namedItem(name) as HTMLInputElement | null;
+    const services = [...form.querySelectorAll<HTMLInputElement>('input[name="service"]')];
+    const otherDetail = $<HTMLElement>('[data-other-detail]');
+    const extras = $<HTMLDetailsElement>('[data-extras]');
+    const status = $<HTMLElement>('[data-form-status]');
+    const submit = $<HTMLButtonElement>('[data-submit]');
+    const submitLabel = $<HTMLElement>('[data-submit-label]');
+    const budgetBox = $<HTMLElement>('[data-budget]');
+    const budgetSteps = JSON.parse(budgetBox.dataset.steps ?? '{}') as Record<string, string[]>;
+    const budgetRange = $<HTMLInputElement>('[data-budget-range]');
+    const budgetSet = $<HTMLInputElement>('[data-budget-set]');
+    const budgetUnsure = $<HTMLInputElement>('[data-budget-unsure]');
+    const budgetValue = $<HTMLElement>('[data-budget-value]');
+    const currency = $<HTMLSelectElement>('#budget_currency');
+
+    /* ---------- Helpers ---------- */
+    const channel = () => (form.querySelector<HTMLInputElement>('input[name="contact_channel"]:checked')?.value ?? 'Email');
+    const selectedServices = () => services.filter((s) => s.checked);
+
+    const setError = (name: string, message: string) => {
+      const el = form.querySelector<HTMLElement>(`#${name}-error`);
+      if (!el) return;
+      el.textContent = message;
+      el.hidden = !message;
+      const input = field(name);
+      if (input && 'setAttribute' in input && name !== 'service') {
+        input.setAttribute('aria-invalid', message ? 'true' : 'false');
+      }
+    };
+
+    /* ---------- Validation (on blur and on submit, never per keystroke) ---------- */
+    const val = (name: string) => (field(name)?.value ?? '').trim();
+    const letters = (v: string) => (v.match(/\p{L}/gu) ?? []).length;
+    const NAME_CHARS = /[^\p{L}\p{M}\s'’.-]/gu; // letters in any language, spaces, ' ’ - .
+    const PHONE_CHARS = /[^\d+\s().-]/g;
+
+    const rules: Record<string, () => string> = {
+      service: () => (selectedServices().length ? '' : 'Choose at least one option.'),
+      service_other_detail: () => {
+        const v = val('service_other_detail');
+        if (!v || otherDetail.hidden) return '';
+        return letters(v) >= 3 ? '' : 'Add a few words, or leave this empty.';
+      },
+      summary: () => {
+        const v = val('summary');
+        if (v.length < 10) return 'Add a sentence about what you’re trying to achieve (at least 10 characters).';
+        // Real words, not "xxxxxxxxxx" or symbols
+        if (letters(v) < 5 || new Set(v.toLowerCase().replace(/\s/g, '')).size < 4) {
+          return 'Describe your goal in a few words, for example “Redesign our online store”.';
+        }
+        return '';
+      },
+      email: () => {
+        if (channel() !== 'Email') return '';
+        const v = val('email');
+        if (!v) return 'Enter your email address so I can reply.';
+        const ok =
+          v.length <= 254 &&
+          !v.includes('..') &&
+          /^[A-Za-z0-9._%+'-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}$/.test(v);
+        return ok ? '' : 'Enter a valid email like name@company.com.';
+      },
+      whatsapp: () => {
+        if (channel() !== 'WhatsApp') return '';
+        const v = val('whatsapp');
+        if (!v) return 'Enter your WhatsApp number so I can reply.';
+        const digits = v.replace(/\D/g, '');
+        if (!/^(\+|00)/.test(v)) return 'Start with your country code, like +971.';
+        if (/[^\d+\s().-]/.test(v) || (v.match(/\+/g) ?? []).length > 1 || digits.length < 8 || digits.length > 15) {
+          return 'Enter a valid number, like +971 50 123 4567.';
+        }
+        return '';
+      },
+      name: () => {
+        const v = val('name');
+        if (!v) return '';
+        if (NAME_CHARS.test(v)) return 'Use letters, spaces, hyphens and apostrophes only.';
+        return letters(v) >= 2 ? '' : 'Enter your name, for example Sara Ahmed.';
+      },
+      company: () => {
+        const v = val('company');
+        if (!v) return '';
+        if (/[^\p{L}\p{M}\d\s&.,'’()/+-]/u.test(v)) return 'Use letters, numbers and basic punctuation only.';
+        return /[\p{L}\d]/u.test(v) ? '' : 'Enter your company or organisation name.';
+      },
+      reference_link: () => {
+        const v = val('reference_link');
+        if (!v) return '';
+        const ok = /^(https?:\/\/)?([\p{L}\d-]+\.)+[\p{L}]{2,}(:\d+)?([/?#]\S*)?$/iu.test(v);
+        return ok ? '' : 'Enter a link like example.com or figma.com/file/…';
+      },
+    };
+    // Reset lastIndex on the global regexes used with .test()
+    const testName = rules.name;
+    rules.name = () => {
+      NAME_CHARS.lastIndex = 0;
+      return testName();
+    };
+
+    const validate = (name: string) => {
+      const message = rules[name]?.() ?? '';
+      setError(name, message);
+      return !message;
+    };
+
+    // Characters a field can never contain are removed as they're typed, with a short note
+    const blockers: Record<string, { pattern: RegExp; note: string }> = {
+      name: { pattern: NAME_CHARS, note: 'Names can only use letters, spaces, hyphens and apostrophes.' },
+      whatsapp: { pattern: PHONE_CHARS, note: 'Use numbers only, starting with your country code.' },
+    };
+
+    const noteTimers = new Map<string, number>();
+    ['service_other_detail', 'summary', 'email', 'whatsapp', 'name', 'company', 'reference_link'].forEach((name) => {
+      const input = field(name);
+      if (!input) return;
+      input.addEventListener('input', () => {
+        const blocker = blockers[name];
+        if (blocker) {
+          blocker.pattern.lastIndex = 0;
+          if (blocker.pattern.test(input.value)) {
+            const caret = input.selectionStart ?? input.value.length;
+            const before = input.value.length;
+            blocker.pattern.lastIndex = 0;
+            input.value = input.value.replace(blocker.pattern, '');
+            const pos = Math.max(0, caret - (before - input.value.length));
+            input.setSelectionRange?.(pos, pos);
+            setError(name, blocker.note);
+            // Keep the note up long enough to read, even while typing continues
+            clearTimeout(noteTimers.get(name));
+            noteTimers.set(
+              name,
+              window.setTimeout(() => {
+                noteTimers.delete(name);
+                if (input.value.trim()) validate(name);
+                else setError(name, '');
+              }, 2500),
+            );
+            return; // this event still reaches the form, so the draft and brief see the cleaned value
+          }
+        }
+        if (noteTimers.has(name)) return; // the typing note is still showing
+        // Once an error shows, clear it as soon as the value becomes valid
+        if (input.getAttribute('aria-invalid') === 'true') validate(name);
+      });
+      input.addEventListener('blur', () => {
+        clearTimeout(noteTimers.get(name));
+        noteTimers.delete(name);
+        // Tidy spacing in names
+        if (name === 'name' || name === 'company') input.value = input.value.replace(/\s+/g, ' ').trim();
+        if (input.value.trim()) validate(name);
+        else if (!['summary', 'email', 'whatsapp'].includes(name)) setError(name, '');
+      });
+    });
+
+    /* ---------- Character counters ---------- */
+    const syncCount = (input: HTMLInputElement | HTMLTextAreaElement) => {
+      const counter = form.querySelector<HTMLElement>(`[data-count-for="${input.name}"]`);
+      if (!counter) return;
+      const max = input.maxLength > 0 ? input.maxLength : 0;
+      const used = input.value.length;
+      counter.textContent = `${used} / ${max}`;
+      counter.classList.toggle('is-near', used >= max * 0.85 && used < max);
+      counter.classList.toggle('is-full', used >= max);
+    };
+    const counted = [...form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('[data-counted]')];
+    counted.forEach((input) => input.addEventListener('input', () => syncCount(input)));
+
+    /* ---------- Conditional fields ---------- */
+    // "I'm not sure yet" can't sit alongside a chosen service: picking one clears the other
+    const unsure = services.find((s) => s.value === 'unsure');
+    const keepServicesConsistent = (changed?: HTMLInputElement) => {
+      if (!unsure) return;
+      if (changed === unsure && unsure.checked) {
+        services.forEach((s) => s !== unsure && (s.checked = false));
+      } else if (selectedServices().some((s) => s !== unsure)) {
+        unsure.checked = false;
+      }
+    };
+
+    // The follow-up question is worded for the choice that opened it
+    const otherLabel = $<HTMLElement>('[data-other-label]');
+    const otherInput = $<HTMLInputElement>('#service_other_detail');
+    const syncOther = () => {
+      const isUnsure = Boolean(unsure?.checked);
+      const isOther = services.some((s) => s.checked && s.value === 'other');
+      otherDetail.hidden = !isUnsure && !isOther;
+      otherLabel.textContent = isUnsure ? 'Briefly, what kind of project is it?' : 'What kind of help do you need?';
+      otherInput.placeholder = isUnsure
+        ? 'For example, an online store for my bakery'
+        : 'For example, a UX audit of our booking app';
+    };
+    // Show the follow-ups for the chosen services; shared ones appear once
+    const followupBox = $<HTMLElement>('[data-followups]');
+    const followupSets = [...form.querySelectorAll<HTMLFieldSetElement>('[data-followup]')];
+    const visibleFollowups = () => followupSets.filter((set) => !set.hidden);
+    const goalHelp = $<HTMLElement>('#summary-help');
+    const goalExamples: Record<string, string> = {
+      website: 'Build a new online store for our clothing brand',
+      uiux: 'Design the booking flow for our mobile app',
+      frontend: 'Build our marketing site from existing Figma files',
+      branding: 'Create a logo and colour palette for our new café',
+      other: 'Audit our app’s UX before a relaunch',
+      unsure: 'Help customers sign up to our service more easily',
+    };
+    const syncFollowups = () => {
+      const chosen = new Set(selectedServices().map((s) => s.value));
+      followupSets.forEach((set) => {
+        set.hidden = !(set.dataset.for ?? '').split(' ').some((service) => chosen.has(service));
+      });
+      followupBox.hidden = visibleFollowups().length === 0;
+
+      // Goal examples follow the services chosen (up to two)
+      const picks = [...chosen].map((service) => goalExamples[service]).filter(Boolean).slice(0, 2);
+      const examples = picks.length
+        ? picks
+        : ['Redesign our checkout to reduce drop-off', 'Build our marketing site from existing Figma files'];
+      goalHelp.textContent = `A sentence or two is plenty. For example, “${examples.join('” or “')}.”`;
+    };
+
+    services.forEach((s) =>
+      s.addEventListener('change', () => {
+        keepServicesConsistent(s);
+        syncOther();
+        syncFollowups();
+        if (selectedServices().length) setError('service', '');
+      }),
+    );
+
+    // Values typed in either box are kept when switching; only the active one is sent
+    const syncChannel = () => {
+      form.querySelectorAll<HTMLElement>('[data-contact]').forEach((box) => {
+        box.hidden = box.dataset.contact !== channel();
+      });
+      setError(channel() === 'Email' ? 'whatsapp' : 'email', '');
+    };
+    form.querySelectorAll('input[name="contact_channel"]').forEach((r) => r.addEventListener('change', syncChannel));
+
+    // Budget slider: untouched means "not given"; "Not sure" switches it off
+    const budgetLabel = () => {
+      const steps = budgetSteps[currency.value] ?? budgetSteps.USD;
+      return steps[Number(budgetRange.value)] ?? '';
+    };
+    const syncBudget = () => {
+      const steps = budgetSteps[currency.value] ?? budgetSteps.USD;
+      const isSet = budgetSet.value === '1' && !budgetUnsure.checked;
+      const max = Number(budgetRange.max) || 1;
+      budgetRange.disabled = budgetUnsure.checked;
+      budgetBox.classList.toggle('is-set', isSet);
+      budgetBox.classList.toggle('is-off', budgetUnsure.checked);
+      budgetRange.style.setProperty('--fill', isSet ? `${(Number(budgetRange.value) / max) * 100}%` : '0%');
+      budgetValue.textContent = budgetUnsure.checked
+        ? 'Not sure yet'
+        : isSet
+          ? `Around ${budgetLabel()}`
+          : 'Drag to set a rough budget';
+      budgetRange.setAttribute('aria-valuetext', isSet ? `Around ${budgetLabel()}` : 'Not set');
+      $<HTMLElement>('[data-budget-min]').textContent = steps[0];
+      $<HTMLElement>('[data-budget-max]').textContent = steps[steps.length - 1];
+    };
+    budgetRange.addEventListener('input', () => {
+      budgetSet.value = '1';
+      syncBudget();
+    });
+    budgetUnsure.addEventListener('change', syncBudget);
+    currency.addEventListener('change', syncBudget);
+
+    /* ---------- Draft: survives an accidental reload inside LinkedIn/WhatsApp ---------- */
+    const SKIP = new Set(['form-name', 'website_url_confirm', 'subject', 'reference_id', 'submitted_at', 'services_selected', 'budget', 'budget_currency_hint', 'utm_source', 'utm_medium', 'utm_campaign', 'referrer']);
+    const saveDraft = () => {
+      const data: Record<string, string[]> = {};
+      new FormData(form).forEach((value, key) => {
+        if (SKIP.has(key) || typeof value !== 'string') return;
+        (data[key] ||= []).push(value);
+      });
+      try {
+        sessionStorage.setItem(DRAFT_KEY, JSON.stringify(data));
+      } catch {}
+    };
+    const restoreDraft = () => {
+      let data: Record<string, string[]> | null = null;
+      try {
+        data = JSON.parse(sessionStorage.getItem(DRAFT_KEY) ?? 'null');
+      } catch {}
+      if (!data) return false;
+      let extrasUsed = false;
+      Object.entries(data).forEach(([key, values]) => {
+        form.querySelectorAll<HTMLInputElement>(`[name="${key}"]`).forEach((el) => {
+          if (el.type === 'checkbox' || el.type === 'radio') {
+            el.checked = values.includes(el.value);
+          } else {
+            el.value = values[0] ?? '';
+          }
+          const inExtras = extras.contains(el);
+          const hasValue =
+            el.type === 'radio' || el.type === 'checkbox'
+              ? el.checked
+              : el.type !== 'range' && el.tagName !== 'SELECT' && Boolean(el.value);
+          if (inExtras && hasValue) {
+            extrasUsed = true;
+          }
+        });
+      });
+      if (extrasUsed) extras.open = true;
+      return true;
+    };
+    form.addEventListener('input', saveDraft);
+    form.addEventListener('change', saveDraft);
+
+    /* ---------- Start-up ---------- */
+    const hadDraft = restoreDraft();
+
+    const params = new URLSearchParams(location.search);
+    const aliases: Record<string, string> = {
+      'design-systems': 'other',
+      'design-system': 'other',
+      ui: 'uiux',
+      ux: 'uiux',
+      web: 'website',
+      brand: 'branding',
+      logo: 'branding',
+    };
+    // A saved draft wins: don't re-tick a service the visitor deliberately unticked
+    if (!hadDraft) params
+      .getAll('service')
+      .flatMap((v) => v.split(','))
+      .map((v) => v.trim().toLowerCase())
+      .forEach((v) => {
+        const match = services.find((s) => s.value === (aliases[v] ?? v));
+        if (match) match.checked = true;
+      });
+
+    // Campaign and referrer, stored with the entry
+    (['utm_source', 'utm_medium', 'utm_campaign'] as const).forEach((key) => {
+      const input = field(key);
+      if (input) input.value = params.get(key) ?? '';
+    });
+    const ref = field('referrer');
+    if (ref) ref.value = document.referrer;
+
+    keepServicesConsistent();
+    syncOther();
+    syncFollowups();
+    counted.forEach(syncCount);
+    syncChannel();
+    syncBudget();
+
+    // Optional single-choice pills (follow-ups, stage, timeline): click the selected one again to clear it.
+    // Native radios can't be unticked, so remember which one was on before each click.
+    const lastPicked = new Map<string, HTMLInputElement | null>();
+    const deselectable = () => [
+      ...form.querySelectorAll<HTMLInputElement>('[data-extras] input[type="radio"], [data-followups] input[type="radio"]'),
+    ];
+    const syncPicked = () => {
+      lastPicked.clear();
+      deselectable().forEach((radio) => {
+        if (radio.checked) lastPicked.set(radio.name, radio);
+      });
+    };
+    syncPicked();
+    deselectable().forEach((radio) => {
+      radio.addEventListener('click', () => {
+        if (lastPicked.get(radio.name) === radio) {
+          radio.checked = false;
+          lastPicked.set(radio.name, null);
+          radio.dispatchEvent(new Event('change', { bubbles: true }));
+        } else {
+          lastPicked.set(radio.name, radio);
+        }
+      });
+    });
+
+    /* ---------- Live brief (desktop) ---------- */
+    const brief = document.querySelector<HTMLElement>('[data-brief]');
+
+    // × on an optional row clears that answer in the form too
+    const clearers: Record<string, () => void> = {
+      details: () =>
+        followupSets.forEach((set) => set.querySelectorAll<HTMLInputElement>('input').forEach((r) => (r.checked = false))),
+      name: () => (field('name')!.value = ''),
+      stage: () => form.querySelectorAll<HTMLInputElement>('input[name="stage"]').forEach((r) => (r.checked = false)),
+      timeline: () =>
+        form.querySelectorAll<HTMLInputElement>('input[name="timeline"]').forEach((r) => (r.checked = false)),
+      budget: () => {
+        budgetSet.value = '';
+        budgetUnsure.checked = false;
+        syncBudget();
+      },
+      company: () => (field('company')!.value = ''),
+      link: () => (field('reference_link')!.value = ''),
+    };
+    brief?.querySelectorAll<HTMLButtonElement>('[data-brief-clear]').forEach((button) => {
+      button.addEventListener('click', () => {
+        clearers[button.dataset.briefClear ?? '']?.();
+        syncPicked();
+        // Same path as typing: saves the draft and redraws the brief
+        form.dispatchEvent(new Event('input', { bubbles: true }));
+      });
+    });
+
+    const renderBrief = () => {
+      if (!brief) return;
+      const value = (name: string) => (field(name)?.value ?? '').trim();
+      const checked = (name: string) =>
+        form.querySelector<HTMLInputElement>(`input[name="${name}"]:checked`)?.value ?? '';
+      const goal = value('summary');
+      const contact = value(channel() === 'Email' ? 'email' : 'whatsapp');
+      const budget = budgetUnsure.checked ? 'Not sure yet' : budgetSet.value === '1' ? `Around ${budgetLabel()}` : '';
+      const serviceText = selectedServices()
+        .map((s) => s.dataset.label ?? s.value)
+        .join(', ');
+      const other = otherDetail.hidden ? '' : value('service_other_detail');
+
+      const rows: Record<string, string> = {
+        services: other ? `${serviceText} (${other})` : serviceText,
+        details: visibleFollowups()
+          .map((set) => set.querySelector<HTMLInputElement>('input:checked')?.value ?? '')
+          .filter(Boolean)
+          .join(' · '),
+        goal: goal.length > 140 ? `${goal.slice(0, 137)}…` : goal,
+        reply: contact,
+        name: value('name'),
+        stage: checked('stage'),
+        timeline: checked('timeline'),
+        budget,
+        company: value('company'),
+        link: value('reference_link'),
+      };
+      // The row is labelled with the channel, so the value is just the address or number
+      brief.querySelector<HTMLElement>('[data-reply-label]')!.textContent = channel();
+      Object.entries(rows).forEach(([key, text]) => {
+        const row = brief.querySelector<HTMLElement>(`[data-brief-row="${key}"]`);
+        const dd = row?.querySelector('dd');
+        if (!row || !dd) return;
+        if (dd.textContent !== text) {
+          dd.textContent = text;
+          if (text) {
+            dd.classList.remove('is-flash');
+            void dd.offsetWidth; // restart the highlight
+            dd.classList.add('is-flash');
+          }
+        }
+        if (row.hasAttribute('data-optional')) row.hidden = !text;
+      });
+
+      // Collapsed panel says how many answers it holds, so nothing hides in there
+      const added = [rows.stage, rows.timeline, rows.budget, rows.company, rows.link].filter(Boolean).length;
+      form.querySelector<HTMLElement>('[data-extras-count]')!.textContent = added ? `· ${added} added` : '';
+
+      // Same checks the form uses, without showing errors
+      const required = [
+        { ok: !rules.service(), label: 'what you need help with', target: () => services[0] },
+        { ok: !rules.summary(), label: 'your goal', target: () => field('summary') },
+        {
+          ok: !(channel() === 'Email' ? rules.email() : rules.whatsapp()),
+          label: channel() === 'Email' ? 'your email' : 'your WhatsApp number',
+          target: () => field(channel() === 'Email' ? 'email' : 'whatsapp'),
+        },
+      ];
+      const done = required.filter((r) => r.ok).length;
+
+      // Name what's still needed; each item jumps to its question
+      const missing = brief.querySelector<HTMLElement>('[data-brief-missing]')!;
+      missing.textContent = '';
+      const todo = required.filter((r) => !r.ok);
+      if (todo.length) {
+        missing.append('Still needed: ');
+        todo.forEach((r, i) => {
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.textContent = r.label;
+          button.addEventListener('click', () => {
+            const target = r.target();
+            target?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            target?.focus({ preventScroll: true });
+          });
+          missing.append(button);
+          if (i < todo.length - 1) missing.append(i === todo.length - 2 ? ' and ' : ', ');
+        });
+      }
+      brief.querySelector<HTMLElement>('[data-brief-bar]')!.style.width = `${(done / 3) * 100}%`;
+      brief.querySelector<HTMLElement>('[data-brief-count]')!.textContent =
+        done === 3 ? 'All set. Ready to send.' : `${done} of 3 required answers`;
+      brief.querySelector<HTMLElement>('[data-brief-status]')!.textContent = done === 3 ? 'Ready' : 'Draft';
+      brief.classList.toggle('is-ready', done === 3);
+    };
+    form.addEventListener('input', renderBrief);
+    form.addEventListener('change', renderBrief);
+    renderBrief();
+
+    /* ---------- Submit ---------- */
+    const makeReference = () => {
+      const d = new Date();
+      const dubai = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Dubai', year: 'numeric', month: '2-digit', day: '2-digit' })
+        .format(d)
+        .replace(/-/g, '');
+      const alphabet = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+      const rand = Array.from(crypto.getRandomValues(new Uint8Array(4)), (n) => alphabet[n % alphabet.length]).join('');
+      return `SHA-${dubai}-${rand}`;
+    };
+    const dubaiTime = () =>
+      new Intl.DateTimeFormat('en-GB', {
+        timeZone: 'Asia/Dubai',
+        dateStyle: 'medium',
+        timeStyle: 'short',
+      }).format(new Date()) + ' GST';
+
+    let sending = false;
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      if (sending) return;
+      status.textContent = '';
+
+      const order = [
+        'service',
+        'service_other_detail',
+        'summary',
+        channel() === 'Email' ? 'email' : 'whatsapp',
+        'name',
+        'company',
+        'reference_link',
+      ];
+      const failed = order.filter((name) => !validate(name));
+      if (failed.length) {
+        const first = failed[0] === 'service' ? services[0] : field(failed[0]);
+        if (first && extras.contains(first)) extras.open = true;
+        first?.focus();
+        status.textContent = failed.length === 1 ? 'Please fix the highlighted field.' : `Please fix the ${failed.length} highlighted fields.`;
+        return;
+      }
+
+      const reference = makeReference();
+      const serviceLabels = selectedServices().map((s) => s.dataset.label ?? s.value);
+      const budgetText = budgetUnsure.checked
+        ? budgetUnsure.value
+        : budgetSet.value === '1'
+          ? `Around ${budgetLabel()}`
+          : '';
+
+      field('reference_id')!.value = reference;
+      field('submitted_at')!.value = dubaiTime();
+      field('services_selected')!.value = serviceLabels.join(', ');
+      field('budget')!.value = budgetText;
+      field('subject')!.value = `New enquiry ${reference} — ${serviceLabels.join(', ')}`;
+
+      const data = new FormData(form);
+      // Send only the reply channel that was chosen
+      data.delete(channel() === 'Email' ? 'whatsapp' : 'email');
+      data.delete('service');
+      followupSets.forEach((set) => set.hidden && data.delete(set.dataset.followup ?? ''));
+      if (otherDetail.hidden) data.delete('service_other_detail');
+      ['budget_step', 'budget_set', 'budget_unsure'].forEach((key) => data.delete(key));
+      if (!budgetText || budgetUnsure.checked) data.delete('budget_currency');
+      const body = new URLSearchParams();
+      data.forEach((value, key) => {
+        if (typeof value === 'string') body.append(key, value);
+      });
+
+      sending = true;
+      submit.disabled = true;
+      submitLabel.textContent = 'Sending…';
+      status.textContent = 'Sending your enquiry…';
+
+      try {
+        const res = await fetch('/', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+          body: body.toString(),
+        });
+        if (!res.ok) throw new Error(String(res.status));
+
+        try {
+          sessionStorage.removeItem(DRAFT_KEY);
+        } catch {}
+        showConfirmation(reference, serviceLabels, data);
+      } catch {
+        status.textContent =
+          'Sorry, that didn’t send. Please try again in a moment, or email hello@syedhassann.com. Your answers are still here.';
+        submit.disabled = false;
+        submitLabel.textContent = 'Send project enquiry';
+      } finally {
+        sending = false;
+      }
+    });
+
+    const showConfirmation = (reference: string, serviceLabels: string[], data: FormData) => {
+      const confirm = document.querySelector<HTMLElement>('[data-confirm]');
+      if (!confirm) return;
+      confirm.querySelector<HTMLElement>('[data-confirm-ref]')!.textContent = reference;
+
+      const summary = String(data.get('summary') ?? '');
+      const rows: [string, string][] = [
+        ['Services', serviceLabels.join(', ')],
+        ['Goal', summary.length > 160 ? `${summary.slice(0, 157)}…` : summary],
+        [channel(), String(data.get(channel() === 'Email' ? 'email' : 'whatsapp') ?? '')],
+      ];
+      const list = confirm.querySelector<HTMLElement>('[data-confirm-summary]')!;
+      rows.forEach(([term, value]) => {
+        const dt = document.createElement('dt');
+        dt.textContent = term;
+        const dd = document.createElement('dd');
+        dd.textContent = value;
+        list.append(dt, dd);
+      });
+
+      form.hidden = true;
+      confirm.hidden = false;
+      confirm.querySelector<HTMLElement>('#confirm-title')?.focus();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+  }
+
+  /* ---------- Copy email (desktop side note) ---------- */
+  const copy = document.querySelector<HTMLButtonElement>('[data-copy]');
+  const copyLabel = copy?.querySelector<HTMLElement>('[data-copy-label]');
+  const copyStatus = document.querySelector<HTMLElement>('[data-copy-status]');
+  copy?.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(copy.dataset.copy ?? '');
+      if (copyLabel) copyLabel.textContent = 'Copied';
+      if (copyStatus) copyStatus.textContent = 'Email address copied';
+      setTimeout(() => {
+        if (copyLabel) copyLabel.textContent = 'Copy email';
+      }, 2000);
+    } catch {
+      if (copyStatus) copyStatus.textContent = 'Copy failed. The email is hello@syedhassann.com';
+    }
+  });
+</script>
