@@ -6,6 +6,10 @@
 [build.environment]
   NODE_VERSION = "24"
 
+# Serverless functions (submission-created runs after each verified form submission)
+[functions]
+  directory = "netlify/functions"
+
 # Astro emits content-hashed filenames under /_astro, so they can be cached for a year
 [[headers]]
   for = "/_astro/*"
