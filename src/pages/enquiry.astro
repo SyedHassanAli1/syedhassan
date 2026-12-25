@@ -31,16 +31,17 @@ const services = [
 /* Follow-up questions per service. A question listed for several services is
    asked once when any of them is chosen. All optional, one tap each. */
 const followups = [
-  { key: 'website_type', for: ['website'], label: 'New site or redesign?', options: ['New website', 'Redesign an existing site'] },
+  { key: 'website_type', short: 'Website', for: ['website'], label: 'New site or redesign?', options: ['New website', 'Redesign an existing site'] },
   {
     key: 'platform',
+    short: 'Platform',
     for: ['website', 'frontend'],
     label: 'Preferred platform or tech',
     options: ['WordPress', 'Shopify', 'React / Next.js', 'Custom build', 'No preference'],
   },
-  { key: 'uiux_product', for: ['uiux'], label: 'What are we designing?', options: ['Mobile app', 'Web app / SaaS', 'Dashboard', 'Website UI'] },
-  { key: 'figma_ready', for: ['frontend'], label: 'How ready are the Figma files?', options: ['Complete', 'Partly done', 'Not started'] },
-  { key: 'branding_scope', for: ['branding'], label: 'What branding do you need?', options: ['Logo only', 'Logo + brand guidelines', 'Full brand identity'] },
+  { key: 'uiux_product', short: 'Designing', for: ['uiux'], label: 'What are we designing?', options: ['Mobile app', 'Web app / SaaS', 'Dashboard', 'Website UI'] },
+  { key: 'figma_ready', short: 'Figma files', for: ['frontend'], label: 'How ready are the Figma files?', options: ['Complete', 'Partly done', 'Not started'] },
+  { key: 'branding_scope', short: 'Branding', for: ['branding'], label: 'What branding do you need?', options: ['Logo only', 'Logo + brand guidelines', 'Full brand identity'] },
 ];
 const stages = ['Just an idea', 'Designs ready', 'Live product to improve', 'Not sure'];
 const timelines = ['As soon as possible', 'Within 1–2 months', 'Flexible / planning ahead', 'Not sure'];
@@ -86,16 +87,15 @@ const description = `Tell ${site.firstName} about your website, product or UI/UX
             data-enquiry-form
           >
             <input type="hidden" name="form-name" value="enquiry" />
-            <!-- Filled by the script on submit -->
-            <input type="hidden" name="subject" value="New project enquiry" />
+            <!--
+              Netlify lists submitted fields in the order they appear here, using each
+              field's label text. Controls used only inside the page carry data-name
+              instead of name (the script names them on load), so Netlify never lists them.
+              Hidden fields below are filled by the script on submit.
+            -->
             <input type="hidden" name="reference_id" value="" />
             <input type="hidden" name="submitted_at" value="" />
             <input type="hidden" name="services_selected" value="" />
-            <input type="hidden" name="budget" value="" />
-            <input type="hidden" name="utm_source" value="" />
-            <input type="hidden" name="utm_medium" value="" />
-            <input type="hidden" name="utm_campaign" value="" />
-            <input type="hidden" name="referrer" value="" />
             <!-- Honeypot: hidden from people, bots fill it and Netlify drops the entry -->
             <p class="enquiry-honeypot" aria-hidden="true">
               <label>Leave this empty <input name="website_url_confirm" tabindex="-1" autocomplete="off" /></label>
@@ -109,7 +109,7 @@ const description = `Tell ${site.firstName} about your website, product or UI/UX
                 {
                   services.map((s) => (
                     <label class="pill pill--check">
-                      <input type="checkbox" name="service" value={s.value} data-label={s.label} />
+                      <input type="checkbox" data-name="service" value={s.value} data-label={s.label} />
                       <span class="pill__text">
                         {s.label}
                         {s.hint && <span class="pill__hint">{s.hint}</span>}
@@ -121,9 +121,8 @@ const description = `Tell ${site.firstName} about your website, product or UI/UX
               <p class="field__error" id="service-error" data-error hidden></p>
 
               <div class="reveal-field" data-other-detail hidden>
-                <label class="field__label mt-5 block" for="service_other_detail">
+                <label class="field__label mt-5 block" for="service_other_detail" data-optional>
                   <span data-other-label>Briefly, what kind of project is it?</span>
-                  <span class="field__optional">Optional</span>
                 </label>
                 <input
                   class="input mt-2"
@@ -151,12 +150,18 @@ const description = `Tell ${site.firstName} about your website, product or UI/UX
               </p>
               {
                 followups.map((q) => (
-                  <fieldset class="field followup" data-followup={q.key} data-for={q.for.join(' ')} hidden>
+                  <fieldset
+                    class="field followup"
+                    data-followup={q.key}
+                    data-short={q.short}
+                    data-for={q.for.join(' ')}
+                    hidden
+                  >
                     <legend class="field__label field__label--sub">{q.label}</legend>
                     <div class="mt-3 flex flex-wrap gap-2">
                       {q.options.map((option) => (
                         <label class="pill">
-                          <input type="radio" name={q.key} value={option} />
+                          <input type="radio" data-name={q.key} value={option} />
                           <span class="pill__text">{option}</span>
                         </label>
                       ))}
@@ -165,6 +170,8 @@ const description = `Tell ${site.firstName} about your website, product or UI/UX
                 ))
               }
             </div>
+
+            <input type="hidden" name="project_details" value="" />
 
             <!-- 2. Goal -->
             <div class="field" data-field="summary">
@@ -237,7 +244,7 @@ const description = `Tell ${site.firstName} about your website, product or UI/UX
 
             <!-- 4. Name -->
             <div class="field">
-              <label class="field__label" for="name">Your name <span class="field__optional">Optional</span></label>
+              <label class="field__label" for="name" data-optional>Your name</label>
               <input class="input mt-2" type="text" id="name"
                 name="name"
                 autocomplete="name"
@@ -290,6 +297,7 @@ const description = `Tell ${site.firstName} about your website, product or UI/UX
 
                 <fieldset class="field">
                   <legend class="field__label">Rough budget</legend>
+                  <input type="hidden" name="budget" value="" />
                   <div class="mt-3 flex items-center gap-3">
                     <label class="field__help !mt-0" for="budget_currency">Currency</label>
                     <select class="input input--select" id="budget_currency" name="budget_currency">
@@ -303,7 +311,7 @@ const description = `Tell ${site.firstName} about your website, product or UI/UX
                       class="budget__range"
                       type="range"
                       id="budget_slider"
-                      name="budget_step"
+                      data-name="budget_step"
                       min="0"
                       max={lastStep}
                       step="1"
@@ -313,7 +321,7 @@ const description = `Tell ${site.firstName} about your website, product or UI/UX
                       aria-describedby="budget-help"
                       data-budget-range
                     />
-                    <input type="hidden" name="budget_set" value="" data-budget-set />
+                    <input type="hidden" data-name="budget_set" value="" data-budget-set />
                     <div class="budget__ends" aria-hidden="true">
                       <span data-budget-min>{budgetSteps.USD[0]}</span>
                       <span data-budget-max>{budgetSteps.USD[lastStep]}</span>
@@ -321,16 +329,14 @@ const description = `Tell ${site.firstName} about your website, product or UI/UX
                   </div>
 
                   <label class="pill mt-4">
-                    <input type="checkbox" name="budget_unsure" value="Not sure / need help estimating" data-budget-unsure />
+                    <input type="checkbox" data-name="budget_unsure" value="Not sure / need help estimating" data-budget-unsure />
                     <span class="pill__text">Not sure / need help estimating</span>
                   </label>
                   <p class="field__help" id="budget-help">A rough figure is fine. You can change it any time.</p>
                 </fieldset>
 
                 <div class="field">
-                  <label class="field__label" for="company">
-                    Company / organisation <span class="field__optional">Optional</span>
-                  </label>
+                  <label class="field__label" for="company" data-optional>Company / organisation</label>
                   <input class="input mt-2" type="text" id="company"
                     name="company"
                     autocomplete="organization"
@@ -341,8 +347,8 @@ const description = `Tell ${site.firstName} about your website, product or UI/UX
                 </div>
 
                 <div class="field">
-                  <label class="field__label" for="reference_link">
-                    Current website or reference link <span class="field__optional">Optional</span>
+                  <label class="field__label" for="reference_link" data-optional>
+                    Current website or reference link
                   </label>
                   <p class="field__help" id="link-help">A website, Figma, Drive or Notion link all work.</p>
                   <input
@@ -361,6 +367,9 @@ const description = `Tell ${site.firstName} about your website, product or UI/UX
                 </div>
               </div>
             </details>
+
+            <input type="hidden" name="source" value="" />
+            <input type="hidden" name="subject" value="New project enquiry" />
 
             <div class="mt-8">
               <button type="submit" class="btn-primary enquiry-submit" data-submit>
@@ -727,6 +736,13 @@ const description = `Tell ${site.firstName} about your website, product or UI/UX
   }
   .field__label--sub {
     font-size: 0.9375rem;
+  }
+  .field__label[data-optional]::after {
+    content: 'Optional';
+    margin-left: 0.35rem;
+    font-size: 0.8125rem;
+    font-weight: 400;
+    color: var(--color-subtle);
   }
   .field__optional {
     margin-left: 0.35rem;
@@ -1157,6 +1173,9 @@ const description = `Tell ${site.firstName} about your website, product or UI/UX
   const DRAFT_KEY = 'enquiry-draft-v1';
 
   if (form) {
+    // Name the page-only controls now (see the note at the top of the form)
+    form.querySelectorAll<HTMLInputElement>('[data-name]').forEach((el) => (el.name = el.dataset.name ?? ''));
+
     const $ = <T extends Element = HTMLInputElement>(sel: string) => form.querySelector<T>(sel)!;
     const field = (name: string) => form.elements.namedItem(name) as HTMLInputElement | null;
     const services = [...form.querySelectorAll<HTMLInputElement>('input[name="service"]')];
@@ -1425,7 +1444,7 @@ const description = `Tell ${site.firstName} about your website, product or UI/UX
     currency.addEventListener('change', syncBudget);
 
     /* ---------- Draft: survives an accidental reload inside LinkedIn/WhatsApp ---------- */
-    const SKIP = new Set(['form-name', 'website_url_confirm', 'subject', 'reference_id', 'submitted_at', 'services_selected', 'budget', 'budget_currency_hint', 'utm_source', 'utm_medium', 'utm_campaign', 'referrer']);
+    const SKIP = new Set(['form-name', 'website_url_confirm', 'subject', 'reference_id', 'submitted_at', 'services_selected', 'project_details', 'budget', 'source']);
     const saveDraft = () => {
       const data: Record<string, string[]> = {};
       new FormData(form).forEach((value, key) => {
@@ -1489,13 +1508,18 @@ const description = `Tell ${site.firstName} about your website, product or UI/UX
         if (match) match.checked = true;
       });
 
-    // Campaign and referrer, stored with the entry
-    (['utm_source', 'utm_medium', 'utm_campaign'] as const).forEach((key) => {
-      const input = field(key);
-      if (input) input.value = params.get(key) ?? '';
-    });
-    const ref = field('referrer');
-    if (ref) ref.value = document.referrer;
+    // Where the visitor came from, as one readable value: "linkedin / social", a referring site, or "Direct"
+    const source = (() => {
+      const utm = ['utm_source', 'utm_medium', 'utm_campaign'].map((key) => params.get(key)?.trim()).filter(Boolean);
+      if (utm.length) return utm.join(' / ');
+      try {
+        const ref = document.referrer ? new URL(document.referrer) : null;
+        if (ref && ref.host !== location.host) return ref.host.replace(/^www\./, '');
+      } catch {}
+      return 'Direct';
+    })();
+    const sourceInput = field('source');
+    if (sourceInput) sourceInput.value = source;
 
     keepServicesConsistent();
     syncOther();
@@ -1700,13 +1724,20 @@ const description = `Tell ${site.firstName} about your website, product or UI/UX
       field('submitted_at')!.value = dubaiTime();
       field('services_selected')!.value = serviceLabels.join(', ');
       field('budget')!.value = budgetText;
+      field('project_details')!.value = visibleFollowups()
+        .map((set) => {
+          const choice = set.querySelector<HTMLInputElement>('input:checked')?.value;
+          return choice ? `${set.dataset.short}: ${choice}` : '';
+        })
+        .filter(Boolean)
+        .join(' · ');
       field('subject')!.value = `New enquiry ${reference} — ${serviceLabels.join(', ')}`;
 
       const data = new FormData(form);
       // Send only the reply channel that was chosen
       data.delete(channel() === 'Email' ? 'whatsapp' : 'email');
       data.delete('service');
-      followupSets.forEach((set) => set.hidden && data.delete(set.dataset.followup ?? ''));
+      followupSets.forEach((set) => data.delete(set.dataset.followup ?? '')); // sent combined as project_details
       if (otherDetail.hidden) data.delete('service_other_detail');
       ['budget_step', 'budget_set', 'budget_unsure'].forEach((key) => data.delete(key));
       if (!budgetText || budgetUnsure.checked) data.delete('budget_currency');
